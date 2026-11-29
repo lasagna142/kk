@@ -57,8 +57,15 @@ header { position: relative; }
 .wbmini[hidden] { display: none; }
 .hlA { background: #fde047; color: #111; padding: 0 5px; border-radius: 3px; font-weight: 700; }
 .wbtx.sel .ed { border-color: #1971c2; }
-.wbtx .grip { position: absolute; left: -2px; top: -1.1em; font-size: .7em; line-height: 1; padding: 2px 6px; background: #1971c2; color: #fff; border-radius: 4px 4px 0 0; cursor: move; display: none; touch-action: none; }
-.wbtx .grip { display: none !important; }
+.wbtx .grip { position: absolute; left: -2px; top: -22px; font-size: 14px; line-height: 1; padding: 3px 8px; background: #1971c2; color: #fff; border-radius: 4px 4px 0 0; cursor: move; display: none; touch-action: none; }
+.wb.t-text .wbtx .grip, .wb.t-select.ftx .wbtx .grip { display: block; }
+.wb.t-select.ftx .wbtx { pointer-events: auto; }
+.wb.t-select .wbtx.msel .ed { pointer-events: none; }
+.wbflt { position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: rgba(19,19,22,.96); border: 1px solid var(--line); border-radius: 12px; font-size: .875rem; white-space: nowrap; max-width: calc(100vw - 20px); overflow-x: auto; }
+.wbflt[hidden] { display: none; }
+.wbflt label { display: flex; gap: 6px; align-items: center; }
+.wbflt input { width: 18px; height: 18px; }
+.mnsz { min-width: 32px; text-align: center; align-self: center; font-size: .875rem; }
 .wbtop { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(19,19,22,.94); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
 .wbtop .sp { flex: 1; min-width: 8px; }
 .wbtitle { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; }
@@ -689,7 +696,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   function startBoard(sid, tid, title, data, existed) {
     var rid = "board-" + tid;
     var COLORS = ["#111111", "#e03131", "#f08c00", "#fcc419", "#2f9e44", "#1971c2", "#9c36b5"];
-    var TOOLS = [["select", "↖", "Select / move"], ["hand", "✋", "Pan"], ["pen", "✒️", "Pen"], ["pencil", "✏️", "Pencil"], ["hl", "🖍️", "Highlighter"], ["eraser", '<span class="eri" style="color:#ff5c8a">⌫</span>', "Object eraser (deletes the whole stroke)"], ["eraser2", '<span class="eri" style="color:#3ddc84">◍</span>', "Point eraser (erases part of a stroke)"], ["text", "T", "Text box"], ["rect", "▭", "Rectangle"], ["ell", "◯", "Ellipse"], ["line", "／", "Line"], ["arrow", "→", "Arrow"]];
+    var TOOLS = [["hand", "✋", "Pan (hand)"], ["select", "↖", "Select (drag a box)"], ["pen", "✒️", "Pen"], ["pencil", "✏️", "Pencil"], ["hl", "🖍️", "Highlighter"], ["eraser", '<span class="eri" style="color:#ff5c8a">⌫</span>', "Object eraser (deletes the whole stroke)"], ["eraser2", '<span class="eri" style="color:#3ddc84">◍</span>', "Point eraser (erases part of a stroke)"], ["text", "T", "Text box"], ["rect", "▭", "Rectangle"], ["ell", "◯", "Ellipse"], ["line", "／", "Line"], ["arrow", "→", "Arrow"]];
     var wb = document.createElement("div"); wb.className = "wb"; wb.id = "wb";
     wb.innerHTML = '<canvas id="wbc"></canvas><div id="wbt"></div>' +
       '<div class="wbtop"><button class="wbb" data-act="back">← Back</button><b class="wbtitle">' + esc(title) + '</b><span class="wbst" id="wbst"></span><span class="sp"></span>' +
@@ -700,7 +707,9 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
       '<i class="wbsep"></i>' + COLORS.map(function (c) { return '<button class="wbc" data-color="' + c + '" style="background:' + c + '" aria-label="Color"></button>'; }).join("") +
       '<i class="wbsep"></i>' + [0, 1, 2].map(function (i) { return '<button class="wbb sz" data-size="' + i + '" aria-label="Size"><b style="width:' + (6 + i * 5) + 'px;height:' + (6 + i * 5) + 'px"></b></button>'; }).join("") +
       '<i class="wbsep"></i><button class="wbb" data-act="del" title="Delete selected">🗑</button></div>' +
-      '<div class="wbmini" id="wbmini" hidden><button class="wbb" data-mini="bold" title="Bold"><b>B</b></button><button class="wbb" data-mini="hl" title="Highlight"><span class="hlA">A</span></button></div>' +
+      '<div class="wbmini" id="wbmini" hidden><button class="wbb" data-mini="bold" title="Bold"><b>B</b></button><button class="wbb" data-mini="hl" title="Highlight"><span class="hlA">A</span></button>' +
+      '<button class="wbb" data-mini="sdn" title="Smaller text">A−</button><span class="mnsz" id="mnsz">28</span><button class="wbb" data-mini="sup" title="Larger text">A+</button></div>' +
+      '<div class="wbflt" id="wbflt" hidden><b>Select:</b><label><input type="checkbox" data-flt="s" checked> Drawings</label><label><input type="checkbox" data-flt="text" checked> Text boxes</label><label><input type="checkbox" data-flt="shape" checked> Images &amp; shapes</label></div>' +
       '<input type="file" id="wbFile" accept="image/*,.json,application/json" hidden>';
     document.body.appendChild(wb); document.body.style.overflow = "hidden";
     var cv = wb.querySelector("#wbc"), ctx = cv.getContext("2d"), layer = wb.querySelector("#wbt");
@@ -719,7 +728,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
     }
     var objs = (Array.isArray(data.objs) ? data.objs : []).map(clean).filter(Boolean);
     var vw = { x: num(data.view && data.view.x, 0), y: num(data.view && data.view.y, 0), k: Math.min(4, Math.max(.25, Math.round(num(data.view && data.view.k, 1) * 4) / 4)) };
-    var GRID = 32, marq = null, sels = [], tool = "pen", color = COLORS[0], sizeI = 1, sel = null, imgs = {}, hist = [], hi = -1, dirty = true, closed = false, spaceDown = false, saveT = 0, commitT = 0, hasSaved = existed;
+    var GRID = 32, textSize = 28, viaMarq = false, flt = { s: true, text: true, shape: true }, marq = null, sels = [], tool = "pen", color = COLORS[0], sizeI = 1, sel = null, imgs = {}, hist = [], hi = -1, dirty = true, closed = false, spaceDown = false, saveT = 0, commitT = 0, hasSaved = existed;
     var lastWheel = 0, ptrs = {}, mode = null, cur = null, last = null, pinch = null, moved = false, erased = false, pend = null, resz = null;
 
     function getImg(o) {
@@ -842,14 +851,16 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
       clearTimeout(saveT);
       if (!objs.length && !hasSaved) { status(""); return Promise.resolve(); }
       hasSaved = true;
-      var blob = new Blob([JSON.stringify({ v: 1, view: vw, objs: objs })], { type: BOARD_TYPE });
+      var blob = new Blob([JSON.stringify({ v: 1, view: vw, objs: objs.filter(function (o) { return o.t !== "text" || o.text.trim(); }) })], { type: BOARD_TYPE });
       return imgPut({ id: rid, subjectId: sid, topicId: tid, name: "Note", type: BOARD_TYPE, blob: blob, at: Date.now() }).then(function () { status("Saved"); }, function () { status("Not saved"); });
     }
 
     // text boxes (DOM layer so they stay editable; rich runs allow partial bold / highlight)
     function textEl(id) { return layer.querySelector('[data-id="' + id + '"]'); }
-    function markSel() { Array.prototype.forEach.call(layer.children, function (b) { b.classList.toggle("sel", sels.some(function (o) { return o.id === b.getAttribute("data-id"); })); }); dirty = true; }
-    function setSels(list) { sels = list; sel = list.length === 1 ? list[0] : null; markSel(); }
+    function markSel() { Array.prototype.forEach.call(layer.children, function (b) { var on = sels.some(function (o) { return o.id === b.getAttribute("data-id"); }); b.classList.toggle("sel", on); b.classList.toggle("msel", on && viaMarq); }); dirty = true; }
+    function grp(o) { return o.t === "s" ? "s" : o.t === "text" ? "text" : "shape"; }
+    function filterOk(o) { return !!flt[grp(o)]; }
+    function setSels(list, byMarq) { sels = list; viaMarq = !!byMarq; sel = list.length === 1 ? list[0] : null; markSel(); }
     function setSel(o) { setSels(o ? [o] : []); }
     function runsFromEd(ed) {
       var out = [];
@@ -883,22 +894,33 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
       var ae = document.activeElement;
       if (!ae || !ae.classList || !ae.classList.contains("ed")) { mini.hidden = true; return; }
       var r = ae.parentNode.getBoundingClientRect();
-      mini.hidden = false; mini.style.left = Math.max(8, Math.min(innerWidth - 120, r.left)) + "px"; mini.style.top = Math.max(64, r.top - 54) + "px";
+      mini.hidden = false; mini.style.left = Math.max(8, Math.min(innerWidth - 120, r.left)) + "px"; mini.style.top = Math.max(64, r.top - 82) + "px";
+      var so = objs.filter(function (q) { return q.id === ae.parentNode.getAttribute("data-id"); })[0], mz = document.getElementById("mnsz"); if (so && mz) mz.textContent = Math.round(so.size);
       var b = false; try { b = document.queryCommandState("bold"); } catch (e) {}
       mini.querySelector('[data-mini="bold"]').classList.toggle("on", b); mini.querySelector('[data-mini="hl"]').classList.toggle("on", hlOn());
     }
     function miniCmd(c) {
       var ae = document.activeElement; if (!ae || !ae.classList.contains("ed")) return;
       try { document.execCommand("styleWithCSS", false, true); } catch (e) {}
+      var o = objs.filter(function (q) { return q.id === ae.parentNode.getAttribute("data-id"); })[0];
+      if (c === "sdn" || c === "sup") {
+        if (!o) return; var SZ = [10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 56, 72, 96, 128], bi = 0;
+        SZ.forEach(function (v, i) { if (Math.abs(v - o.size) < Math.abs(SZ[bi] - o.size)) bi = i; });
+        o.size = SZ[Math.max(0, Math.min(SZ.length - 1, bi + (c === "sup" ? 1 : -1)))]; textSize = o.size; styleText(o, ae.parentNode); dirty = true; commit(); placeMini(); return;
+      }
       if (c === "bold") document.execCommand("bold"); else document.execCommand("hiliteColor", false, hlOn() ? "transparent" : HL);
-      var o = objs.filter(function (q) { return q.id === ae.parentNode.getAttribute("data-id"); })[0]; if (o) syncText(o, ae);
+      if (o) syncText(o, ae);
       placeMini();
     }
     function addTextEl(o) {
       var box = document.createElement("div"); box.className = "wbtx"; box.setAttribute("data-id", o.id);
       box.style.left = o.x + "px"; box.style.top = o.y + "px"; box.style.color = o.color;
-      box.innerHTML = '<span class="grip"></span><div class="ed" contenteditable="true" spellcheck="false"></div><span class="rz" title="Resize (scales the text)"></span>';
-      var ed = box.children[1], rz = box.children[2]; fillEd(ed, o); styleText(o, box);
+      box.innerHTML = '<span class="grip" title="Move">✥</span><div class="ed" contenteditable="true" spellcheck="false"></div><span class="rz" title="Resize (scales the text)"></span>';
+      var ed = box.children[1], rz = box.children[2], grip = box.children[0]; fillEd(ed, o); styleText(o, box);
+      var gl = null;   // dedicated move handle: works even on an empty box
+      grip.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); o.keep = true; gl = { x: e.clientX, y: e.clientY, m: false }; });
+      grip.addEventListener("pointermove", function (e) { if (!gl) return; o.x += (e.clientX - gl.x) / vw.k; o.y += (e.clientY - gl.y) / vw.k; gl.x = e.clientX; gl.y = e.clientY; gl.m = true; box.style.left = o.x + "px"; box.style.top = o.y + "px"; dirty = true; placeMini(); });
+      grip.addEventListener("pointerup", function () { if (gl && gl.m) commit(); gl = null; });
       var rs = null;   // Canva style: dragging the corner scales the font with the box
       rz.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); rz.setPointerCapture(e.pointerId); rs = { x: e.clientX, w: box.offsetWidth || 1, size: o.size, fw: o.fw, m: false }; });
       rz.addEventListener("pointermove", function (e) {
@@ -912,19 +934,20 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
       ed.addEventListener("keyup", placeMini); ed.addEventListener("mouseup", placeMini);
       ed.addEventListener("blur", function () {
         setTimeout(placeMini, 0);
-        if (!o.text.trim()) { var i = objs.indexOf(o); if (i >= 0) { objs.splice(i, 1); box.remove(); sels = sels.filter(function (q) { return q !== o; }); sel = sels.length === 1 ? sels[0] : null; } }
+        if (!o.text.trim() && !o.keep) { var i = objs.indexOf(o); if (i >= 0) { objs.splice(i, 1); box.remove(); sels = sels.filter(function (q) { return q !== o; }); sel = sels.length === 1 ? sels[0] : null; } }
       });
       layer.appendChild(box); return ed;
     }
     function rebuildText() { layer.innerHTML = ""; objs.forEach(function (o) { if (o.t === "text") addTextEl(o); }); }
     function newText(x, y) {
-      var o = { t: "text", id: uid(), x: x, y: y, text: "", runs: [], color: color, size: [18, 28, 44][sizeI] };
+      var o = { t: "text", id: uid(), x: x, y: y, text: "", runs: [], color: color, size: textSize };
       objs.push(o); var ed = addTextEl(o); ed.focus();
     }
     function textSync() { objs.forEach(function (o) { if (o.t === "text") { var el = textEl(o.id); if (el) { o.bw = el.offsetWidth; o.bh = el.offsetHeight; } } }); }
 
     function ui() {
-      wb.className = "wb t-" + tool;
+      wb.className = "wb t-" + tool + (tool === "select" && flt.text ? " ftx" : "");
+      var fp = document.getElementById("wbflt"); if (fp) fp.hidden = tool !== "select";
       Array.prototype.forEach.call(wb.querySelectorAll("[data-tool]"), function (b) { b.classList.toggle("on", b.getAttribute("data-tool") === tool); });
       Array.prototype.forEach.call(wb.querySelectorAll("[data-color]"), function (b) { b.classList.toggle("on", b.getAttribute("data-color") === color); });
       Array.prototype.forEach.call(wb.querySelectorAll("[data-size]"), function (b) { b.classList.toggle("on", +b.getAttribute("data-size") === sizeI); });
@@ -937,7 +960,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
     function applyStyleToSel() {
       if (!sels.length) return;
       sels.forEach(function (o) {
-        if (o.t === "text") { o.color = color; o.size = [18, 28, 44][sizeI]; var el = textEl(o.id); if (el) { el.style.color = o.color; styleText(o, el); } }
+        if (o.t === "text") { o.color = color; var el = textEl(o.id); if (el) el.style.color = o.color; }
         else if (o.t !== "img") { o.color = color; o.w = [2, 4, 8][sizeI] * (o.m === "hl" ? 5 : 1); }
       });
       commit(); dirty = true;
@@ -1101,7 +1124,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
         var q = marq; marq = null; dirty = true;
         if (Math.hypot(q.x1 - q.x0, q.y1 - q.y0) * vw.k >= 6) {
           var rx0 = Math.min(q.x0, q.x1), rx1 = Math.max(q.x0, q.x1), ry0 = Math.min(q.y0, q.y1), ry1 = Math.max(q.y0, q.y1);
-          textSync(); setSels(objs.filter(function (o) { var b = bbox(o); return b.x <= rx1 && b.x + b.w >= rx0 && b.y <= ry1 && b.y + b.h >= ry0; }));
+          textSync(); setSels(objs.filter(function (o) { if (!filterOk(o)) return false; var b = bbox(o); return b.x <= rx1 && b.x + b.w >= rx0 && b.y <= ry1 && b.y + b.h >= ry0; }), true);
         }
       }
       else if ((m === "move" || m === "resize") && moved) commit();
@@ -1119,6 +1142,12 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
     wb.addEventListener("pointerdown", function (e) { if (e.target.closest("#wbmini")) e.preventDefault(); }, true);
     wb.addEventListener("mousedown", function (e) { if (e.target.closest("#wbmini")) e.preventDefault(); }, true);
     document.addEventListener("selectionchange", placeMini);
+    wb.addEventListener("change", function (e) {
+      var f = e.target.getAttribute && e.target.getAttribute("data-flt"); if (!f) return;
+      flt[f] = e.target.checked; var keep = sels.filter(filterOk); if (keep.length !== sels.length) setSels(keep, viaMarq);
+      if (!flt.text) { var ae = document.activeElement; if (ae && ae.blur) ae.blur(); }
+      ui(); dirty = true;
+    });
     wb.addEventListener("click", function (e) {
       var mb = e.target.closest("[data-mini]"); if (mb) { miniCmd(mb.getAttribute("data-mini")); return; }
       var el = e.target.closest("[data-tool],[data-color],[data-size],[data-act]"); if (!el) return;
