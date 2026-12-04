@@ -578,7 +578,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var dateEl = view.editDate === t.id ? '<input type="date" class="dateIn" id="dateIn" data-datein="' + esc(t.id) + '" value="' + ymd(t.at) + '" aria-label="Study date">'
         : '<button class="datebtn" data-editdate="' + esc(t.id) + '" title="Change date">' + fmtY(t.at) + '</button>';
       return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
-        '<span class="row"><button class="btn ghost small b-del" data-askdelt="' + esc(t.id) + '" aria-label="Delete topic">Delete</button></span>' +
+        '<span class="row"><button class="btn ghost small b-open" data-note="' + esc(t.id) + '" aria-label="Open note">Note</button><button class="btn ghost small b-del" data-askdelt="' + esc(t.id) + '" aria-label="Delete topic">Delete</button></span>' +
         '</div><div class="steps">' + steps + '</div>' +
         '<div class="acc"><div class="acch2"><button class="acch" data-tog="' + key + '"><span>Files<span class="cnt" data-tcnt="' + esc(t.id) + '"></span></span><span class="chev">▾</span></button></div>' +
         '<div class="accb" data-body="' + key + '"' + (view.open[key] ? '' : ' hidden') + '><div data-tfiles="' + esc(t.id) + '"></div></div></div></div>';
