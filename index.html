@@ -154,10 +154,10 @@ input[type=text], input[type=date] { background: var(--surface); border: 1px sol
 .tab { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 600; min-height: 44px; }
 .tab.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .topic { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.topic-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.topic-head { flex-wrap: wrap; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
 .topic-title { font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; min-width: 0; }
 .topic-date { color: var(--muted); font-size: .8125rem; }
-.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .step { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); cursor: pointer; }
 .step.missed { border-color: rgba(255,107,107,.38); background: rgba(255,107,107,.07); }
 .step.missed .when { color: #d98a8f; }
@@ -204,7 +204,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .vcount { position: fixed; top: max(20px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); color: #fff; z-index: 60; font-size: .875rem; }
 .vbottom { position: fixed; bottom: max(14px, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; z-index: 60; padding: 0 16px; }
 .vbottom .vbtn { position: static; }
-@media (max-width: 560px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .steps { grid-template-columns: repeat(2, 1fr); } }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn.b-open { color: #a9bddb; border-color: rgba(143,167,201,.42); background: rgba(143,167,201,.10); }
 .btn.b-dl { color: #8fc9b6; border-color: rgba(111,175,155,.42); background: rgba(111,175,155,.10); }
@@ -241,6 +241,29 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .prow.done { border-color: var(--done); background: rgba(74,222,128,.08); }
 .prow.done .pst { color: var(--done); }
 .plist { display: flex; flex-direction: column; gap: 8px; }
+.ev { --evc: var(--line); display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(96px, 36%); align-items: stretch; font-size: .9375rem; min-width: 0; }
+.ev > span { display: block; border: 1px solid var(--evc); padding: 8px 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg); }
+.ev > span + span { margin-left: -1px; }
+.ev > span:first-child { border-radius: 10px 0 0 10px; text-align: center; font-weight: 800; font-size: 1.25rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .02em; padding: 5px 0; }
+.ev > span:last-child { border-radius: 0 10px 10px 0; }
+.ev.soon { --evc: var(--soon); } .ev.soon > span { background: var(--soon-soft); color: var(--soon); }
+.ev.late { --evc: rgba(255,107,107,.55); } .ev.late > span { background: rgba(255,107,107,.09); color: #e3949b; }
+.evwrap { display: flex; align-items: center; gap: 10px; }
+.evwrap .ev { flex: 1; }
+.evwrap .cd { width: 80px; text-align: right; margin: 0; flex: none; color: var(--soon); }
+.tbtns { gap: 8px; align-items: center; }
+.tbtns .sumbox { margin-right: 10px; }
+.sumbox { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sumbox input { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; margin: 0; border-radius: 8px; border: 1.5px solid rgba(168,150,205,.55); background: rgba(168,150,205,.10); display: grid; place-content: center; cursor: pointer; }
+.sumbox input::after { content: "✓"; color: #fff; font-size: 20px; font-weight: 800; line-height: 1; transform: scale(0); transition: transform .12s; }
+.sumbox input:checked { background: #6d3fc4; border-color: #8b5cf6; }
+.sumbox input:checked::after { transform: scale(1); }
+.btn.b-edit { color: var(--ink); }
+.btn.b-edit.on { background: var(--ink); color: var(--accent-ink); }
+.tin { width: 100%; min-height: 40px; padding: 6px 10px; }
+.ptxt { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.pdate { font-size: .8125rem; color: var(--muted); flex: none; }
+.dots { color: var(--muted); letter-spacing: .15em; margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -265,7 +288,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   var FILE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>';
   var LS_KEY = "review-tracker-v1";
   var state = { subjects: [] };
-  var view = { open: {}, subjectId: null, tab: "topics", confirm: null, pending: null, msg: null, viewer: null, gconfirm: false, libTopic: "", rename: null, editDate: null };
+  var view = { open: {}, subjectId: null, tab: "topics", confirm: null, pending: null, msg: null, viewer: null, gconfirm: false, libTopic: "", rename: null, editDate: null, edit: {} };
   var app = document.getElementById("app");
 
   var COLL = (typeof Intl !== "undefined" && Intl.Collator) ? new Intl.Collator(["th", "en"], { numeric: true, sensitivity: "base" }) : { compare: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; } };
@@ -357,12 +380,12 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       INTERVALS.forEach(function (iv) {
         if (t.checks[iv.key]) return;
         var w = roundWin(t, iv);
-        if (roundState(w, now) === "soon") out.push({ late: false, due: w.end, text: "TP " + t.title + " - ทบทวนรอบ " + IVL_TH[iv.key] });
+        if (roundState(w, now) === "soon") out.push({ late: false, due: w.end, kind: "TP", name: t.title, tail: IVL_TH[iv.key] });
       });
     });
     (subject.projects || []).forEach(function (pj) {
       pj.steps.forEach(function (st) {
-        if (stepState(st, now) === "soon") out.push({ late: false, due: dayWin(st.due).end, text: "PJ " + pj.title + " - " + st.title });
+        if (stepState(st, now) === "soon") out.push({ late: false, due: dayWin(st.due).end, kind: "PJ", name: pj.title, tail: st.title });
       });
     });
     return out.sort(remCmp);
@@ -388,14 +411,14 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         INTERVALS.forEach(function (iv) {
           if (t.checks[iv.key]) return;
           var w = roundWin(t, iv), k = dkey(w.start); if (roundState(w, now) === "late") return;
-          (map[k] = map[k] || []).push({ s: s, t: t, label: iv.label, due: w.start, st: roundState(w, now), text: "TP " + t.title + " - ทบทวนรอบ " + IVL_TH[iv.key] });
+          (map[k] = map[k] || []).push({ s: s, t: t, label: iv.label, due: w.start, st: roundState(w, now), kind: "TP", name: t.title, tail: IVL_TH[iv.key] });
         });
       });
       (s.projects || []).forEach(function (pj) {
         pj.steps.forEach(function (st) {
           if (st.done) return;
           var w = dayWin(st.due), k = dkey(w.start);
-          (map[k] = map[k] || []).push({ s: s, pj: pj, due: w.start, st: stepState(st, now), text: "PJ " + pj.title + " - " + st.title });
+          (map[k] = map[k] || []).push({ s: s, pj: pj, due: w.start, st: stepState(st, now), kind: "PJ", name: pj.title, tail: st.title });
         });
       });
     });
@@ -508,10 +531,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (view.editDate) { var di = document.getElementById("dateIn"); if (di) { di.focus(); try { if (di.showPicker) di.showPicker(); } catch (e) {} } }
   }
 
-  function remLine(r) {
-    return '<li class="rem ' + (r.late ? "late" : "soon") + '"><span class="what">' + esc(r.text) + '</span>' +
-      (r.late ? '' : '<span class="cd" data-cd="' + r.due + '">' + clock(r.due - Date.now()) + '</span>') + '</li>';
-  }
+  // 3 adjoined boxes: [TP/PJ] [title] [interval / step]
+  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span>' + kind + '</span><span>' + esc(name) + '</span><span>' + esc(tail) + '</span></div>'; }
+  function remLine(r) { return '<li class="evwrap">' + evRow(r.kind, r.name, r.tail, "soon") + '<span class="cd" data-cd="' + r.due + '">' + clock(r.due - Date.now()) + '</span></li>'; }
   function renderCal() {
     var el = document.getElementById("cal"); if (!el) return;
     var map = dueByDay(), codes = {};
@@ -548,11 +570,11 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     items.forEach(function (x) { (by[x.s.id] = by[x.s.id] || { s: x.s, list: [] }).list.push(x); });
     var body = Object.keys(by).map(function (id) { return by[id]; }).sort(function (a, b) { return codeOf(a.s.id) < codeOf(b.s.id) ? -1 : 1; }).map(function (g) {
       return '<div class="dsub"><button class="dsh" data-gosub="' + esc(g.s.id) + '"><span class="code">' + codeOf(g.s.id) + '</span><span>' + esc(g.s.name) + '</span></button>' +
-        g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return '<div class="dtop ' + x.st + '"><span>' + esc(x.text) + '</span></div>'; }).join("") + '</div>';
+        g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return evRow(x.kind, x.name, x.tail, x.st); }).join("") + '</div>';
     }).join("");
     document.body.insertAdjacentHTML("beforeend", '<div class="dlg" id="daydlg" data-dayclose="bg"><div class="dlgbox" role="dialog" aria-modal="true"><div class="calhead"><h2 class="ttl">' +
       date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</h2><button class="calbtn" data-dayclose="x" aria-label="Close">✕</button></div>' +
-      (body || '<div class="empty">Nothing due</div>') + '</div></div>');
+      (body || '<div class="empty">Nothing scheduled</div>') + '</div></div>');
   }
   function renderHome() {
     var cards = displaySubjects().map(function (x) {
@@ -603,26 +625,26 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var now = Date.now();
     var sorted = s.topics.slice().sort(function (a, b) { return a.at - b.at; });
     var topics = sorted.map(function (t) {
-      // first box: "สรุปโน๊ต" - always yellow, standalone, always editable, never counted or notified
-      var steps = '<label class="step sum"><input type="checkbox" data-sum="' + esc(t.id) + '"' + (t.sum ? " checked" : "") + '><span class="lbl">สรุปโน๊ต</span><span class="when">' + (t.sum ? "Done" : "") + '</span></label>' +
-      INTERVALS.map(function (iv) {
+      var steps = INTERVALS.map(function (iv) {
         var w = roundWin(t, iv), done = !!t.checks[iv.key], st = roundState(w, now), past = st === "late";
-        // a day that has passed locks itself: ticked = green, not ticked = pale red
+        // a day that has passed locks itself: ticked = green, not ticked = pale red (colour only, no text)
         var cls = past ? (done ? "done locked" : "missed locked") : done ? "done" : st;
-        var when = past ? (done ? "Done" : "Missed") : done ? "Done" : st === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "Due " + fmt(w.start);
+        var when = past || done ? "" : st === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : fmt(w.start);
         return '<label class="step ' + cls + '"><input type="checkbox" data-check="' + esc(t.id) + '|' + iv.key + '"' + (done ? " checked" : "") + (past ? " disabled" : "") + '>' +
           '<span class="lbl">' + iv.label + '</span><span class="when">' + when + '</span></label>';
       }).join("");
-      var key = "t:" + t.id;
-      var titleBlock = view.rename === "t:" + t.id ? renForm("t:" + t.id, t.title, 120)
-        : '<div class="ttrow"><div class="topic-title">' + esc(t.title) + '</div><button class="tlink" data-askren="t:' + esc(t.id) + '" aria-label="Rename topic">Rename</button></div>';
-      var dateEl = view.editDate === t.id ? '<input type="date" class="dateIn" id="dateIn" data-datein="' + esc(t.id) + '" value="' + ymd(t.at) + '" aria-label="Study date">'
-        : '<button class="datebtn" data-editdate="' + esc(t.id) + '" title="Change date">' + fmtY(t.at) + '</button>';
-      return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
-        '<span class="row"><button class="btn ghost small b-open" data-note="' + esc(t.id) + '" aria-label="Open note">Note</button><button class="btn ghost small b-del" data-askdelt="' + esc(t.id) + '" aria-label="Delete topic">Delete</button></span>' +
+      var key = "t:" + t.id, ed = !!view.edit[key], id = esc(t.id);
+      var titleBlock = ed ? '<input type="text" class="tin" data-ttitle="' + id + '" value="' + esc(t.title) + '" maxlength="120" aria-label="Topic name">'
+        : '<div class="ttrow"><div class="topic-title">' + esc(t.title) + '</div></div>';
+      var dateEl = ed ? '<input type="date" class="dateIn" data-tdate="' + id + '" value="' + ymd(t.at) + '" aria-label="Study date">' : fmtY(t.at);
+      return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1 1 180px">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
+        '<span class="row tbtns"><label class="sumbox" title="Note summarised"><input type="checkbox" data-sum="' + id + '"' + (t.sum ? " checked" : "") + ' aria-label="Note summarised"></label>' +
+        '<button class="btn ghost small b-go" data-note="' + id + '" aria-label="Open note">Note</button>' +
+        '<button class="btn ghost small b-edit' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode">' + (ed ? "✔" : "✏️") + '</button>' +
+        '<button class="btn ghost small b-del" data-askdelt="' + id + '" aria-label="Delete topic">Delete</button></span>' +
         '</div><div class="steps">' + steps + '</div>' +
-        '<div class="acc"><div class="acch2"><button class="acch" data-tog="' + key + '"><span>Files<span class="cnt" data-tcnt="' + esc(t.id) + '"></span></span><span class="chev">▾</span></button></div>' +
-        '<div class="accb" data-body="' + key + '"' + (view.open[key] ? '' : ' hidden') + '><div data-tfiles="' + esc(t.id) + '"></div></div></div></div>';
+        '<div class="acc"><div class="acch2"><button class="acch" data-tog="' + key + '"><span>Files<span class="cnt" data-tcnt="' + id + '"></span></span><span class="chev">▾</span></button></div>' +
+        '<div class="accb" data-body="' + key + '"' + (view.open[key] ? '' : ' hidden') + '><div data-tfiles="' + id + '"></div></div></div></div>';
     }).join("");
     var storage = idb
       ? '<div class="acc"><div class="acch2"><button class="acch" data-tog="storage"><span>Storage<span class="cnt" id="storCnt"></span></span><span class="chev">▾</span></button>' +
@@ -638,19 +660,28 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   function renderProjects(s) {
     var now = Date.now(), list = (s.projects || []).slice().sort(function (a, b) { return a.at - b.at; });
     var cards = list.map(function (pj) {
-      var rows = pj.steps.map(function (st) {
-        var cls = stepState(st, now), id = esc(pj.id) + '|' + esc(st.id), w = dayWin(st.due);
-        var when = cls === "done" ? "Done" : cls === "late" ? "Overdue" : cls === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "";
+      var key = "p:" + pj.id, ed = !!view.edit[key], pid = esc(pj.id);
+      var steps = pj.steps.slice().sort(function (a, b) { return a.due - b.due; });   // always earliest deadline first
+      function row(st) {
+        var cls = stepState(st, now), id = pid + '|' + esc(st.id), w = dayWin(st.due);
+        var cd = cls === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "";
+        if (!ed) return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done"><span class="ptxt">' + esc(st.title) + '</span><span class="pdate">' + fmtY(st.due) + '</span><span class="pst">' + cd + '</span></div>';
         return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done">' +
           '<input type="text" class="ptitle" data-ptitle="' + id + '" value="' + esc(st.title) + '" maxlength="120" aria-label="Step name">' +
-          '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + when + '</span>' +
+          '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + cd + '</span>' +
           '<button class="btn ghost small b-del" data-delstep="' + id + '" aria-label="Delete step">✕</button></div>';
-      }).join("");
-      var titleBlock = view.rename === "p:" + pj.id ? renForm("p:" + pj.id, pj.title, 120)
-        : '<div class="ttrow"><div class="topic-title">' + esc(pj.title) + '</div><button class="tlink" data-askren="p:' + esc(pj.id) + '" aria-label="Rename project">Rename</button></div>';
-      return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1">' + titleBlock + '<div class="topic-date">Start ' + fmtY(pj.at) + '</div></div>' +
-        '<span class="row"><button class="btn ghost small b-del" data-askdelp="' + esc(pj.id) + '" aria-label="Delete project">Delete</button></span></div>' +
-        '<div class="plist">' + rows + '</div><div class="row"><button class="btn small" data-addstep="' + esc(pj.id) + '" aria-label="Add step">+</button></div></div>';
+      }
+      var first = steps.filter(function (x) { return !x.done; })[0] || steps[0];
+      var preview = (!ed && first) ? '<div class="plist">' + row(first) + '</div>' : '';
+      var open = ed || !!view.open[key];
+      var drawer = '<div class="acc"><div class="acch2"><button class="acch" data-tog="' + key + '"><span>Steps<span class="cnt">' + steps.length + '</span></span><span class="chev">▾</span></button></div>' +
+        '<div class="accb" data-body="' + key + '"' + (open ? '' : ' hidden') + '><div class="plist">' + steps.map(row).join("") + '</div>' +
+        (ed ? '<div class="row"><button class="btn small" data-addstep="' + pid + '" aria-label="Add step">+ Add</button></div>' : '') + '</div></div>';
+      var titleBlock = ed ? '<input type="text" class="tin" data-ptitleh="' + pid + '" value="' + esc(pj.title) + '" maxlength="120" aria-label="Project title">' : '<div class="ttrow"><div class="topic-title">' + esc(pj.title) + '</div></div>';
+      var dateEl = ed ? '<input type="date" class="dateIn" data-pstart="' + pid + '" value="' + ymd(pj.at) + '" aria-label="Start date">' : '<span class="dots">···</span>' + fmtY(pj.at);
+      return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1 1 180px">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
+        '<span class="row tbtns"><button class="btn ghost small b-edit' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode">' + (ed ? "✔" : "✏️") + '</button>' +
+        '<button class="btn ghost small b-del" data-askdelp="' + pid + '" aria-label="Delete project">Delete</button></span></div>' + preview + drawer + '</div>';
     }).join("");
     return subjectHead(s) +
       '<form class="addrow" id="addProject"><input type="text" id="projTitle" placeholder="New project" maxlength="120" autocomplete="off" aria-label="Project title">' +
@@ -667,8 +698,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   function fileRow(r, where) {
     return '<div class="frow"><div class="ficon">' + esc(extOf(r.name)) + '</div><div><div class="fname">' + esc(r.name) + '</div><div class="fmeta">' + fmtSize(r.blob.size) + '</div></div>' +
       '<div class="facts"><button class="btn ghost small b-open" data-openf="' + esc(r.id) + '">Open</button><button class="btn ghost small b-dl" data-dl="' + esc(r.id) + '">Download</button>' +
-      (where === "topic" ? '<button class="btn ghost small b-go" data-unattach="' + esc(r.id) + '">To Storage</button>' : '<button class="btn ghost small b-go" data-totopic="' + esc(r.id) + '">To Topic</button>') +
-      '<button class="btn ghost small b-del" data-askdelimg="' + esc(r.id) + '">Delete</button></div></div>';
+      (where === "topic" ? '<button class="btn ghost small b-go" data-unattach="' + esc(r.id) + '">To Storage</button>' : '<button class="btn ghost small b-go" data-totopic="' + esc(r.id) + '">To Topic</button>' + '<button class="btn ghost small b-del" data-askdelimg="' + esc(r.id) + '">Delete</button>') + '</div></div>';
   }
   function loadFiles(s) {
     if (!idb) return;
@@ -1453,7 +1483,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var inp = document.getElementById("topicTitle"); if (inp) inp.focus();
     }
   });
-  var SEL = "[data-projects],[data-askdelp],[data-addstep],[data-delstep],[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
+  var SEL = "[data-edit],[data-projects],[data-askdelp],[data-addstep],[data-delstep],[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
   function doRename(key) {
     var inp = document.getElementById("renInput"), val = inp ? inp.value.trim() : ""; if (!val) return;
     var p = key.split(":"), s = subj(view.subjectId); if (!s) return;
@@ -1474,6 +1504,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     else if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
     else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
     else if (d.nexp) { exportNoteRow(view.subjectId, d.nexp); return; }
+    else if (d.edit) { view.edit[d.edit] = !view.edit[d.edit]; }
     else if (d.projects) { view.subjectId = d.projects; view.tab = "projects"; view.confirm = null; view.viewer = null; view.gconfirm = false; }
     else if (d.askdelp) { var pid0 = d.askdelp; confirmDlg("Delete this project and all its steps?", "Delete", function () { var s0 = subj(view.subjectId); if (!s0) return; s0.projects = (s0.projects || []).filter(function (x) { return x.id !== pid0; }); persist(); render(); }); return; }
     else if (d.addstep) { var s1 = subj(view.subjectId), pj1 = s1 && (s1.projects || []).filter(function (x) { return x.id === d.addstep; })[0]; if (pj1) { pj1.steps.push({ id: uid(), title: "หัวข้อที่ " + (pj1.steps.length + 1), due: stampFor(todayStr()), done: false }); persist(); } }
@@ -1560,6 +1591,17 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (t.id === "libTopic") { view.libTopic = t.value; return; }
     if (t.id === "libFileGen") { if (t.files && t.files.length && view.subjectId) addFiles(t.files, view.subjectId, null); return; }
     if (t.id === "libFileTopic") { if (t.files && t.files.length && view.subjectId && view.libTopic) addFiles(t.files, view.subjectId, view.libTopic); return; }
+    if (t.hasAttribute && (t.hasAttribute("data-ttitle") || t.hasAttribute("data-tdate") || t.hasAttribute("data-ptitleh") || t.hasAttribute("data-pstart"))) {
+      var sj = subj(view.subjectId); if (!sj) return;
+      var isT = t.hasAttribute("data-ttitle") || t.hasAttribute("data-tdate"), tid = t.getAttribute("data-ttitle") || t.getAttribute("data-tdate") || t.getAttribute("data-ptitleh") || t.getAttribute("data-pstart");
+      var it = (isT ? sj.topics : (sj.projects || [])).filter(function (x) { return x.id === tid; })[0];
+      if (it) {
+        if (t.hasAttribute("data-ttitle") || t.hasAttribute("data-ptitleh")) { var vv = t.value.trim(); if (vv) it.title = vv.slice(0, 120); }
+        else if (t.value) it.at = stampFor(t.value);
+        persist(); render();
+      }
+      return;
+    }
     var pk = t.getAttribute && (t.getAttribute("data-pstep") || t.getAttribute("data-ptitle") || t.getAttribute("data-pdue"));
     if (pk) {
       var fs = findStep(pk); if (!fs || !fs.st) return;
