@@ -229,6 +229,18 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .seldel { position: absolute; z-index: 6; color: #e3949b; border-color: rgba(214,125,133,.5); }
 .hlsw { min-width: 28px; width: 28px; padding: 0; border-radius: 50%; align-self: center; height: 28px; min-height: 28px; color: #333; }
 html.wbopen, html.wbopen body { overscroll-behavior: none; }
+.prow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
+.prow input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
+.prow .ptitle { flex: 1 1 160px; min-width: 0; min-height: 40px; padding: 6px 10px; }
+.prow .pdue { min-height: 40px; padding: 4px 8px; flex: none; }
+.prow .pst { font-size: .75rem; color: var(--muted); min-width: 64px; text-align: right; }
+.prow.late { border-color: rgba(255,107,107,.5); background: rgba(255,107,107,.09); }
+.prow.late .pst { color: #e3949b; font-weight: 600; }
+.prow.soon { border-color: var(--soon); background: var(--soon-soft); }
+.prow.soon .pst { color: var(--soon); font-weight: 700; }
+.prow.done { border-color: var(--done); background: rgba(74,222,128,.08); }
+.prow.done .pst { color: var(--done); }
+.plist { display: flex; flex-direction: column; gap: 8px; }
 </style>
 </head>
 <body>
@@ -340,7 +352,20 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   // yellow first (soonest on top), then red (least overdue first)
   function remCmp(a, b) { if (a.late !== b.late) return a.late ? 1 : -1; return a.late ? b.due - a.due : a.due - b.due; }
   function reminders(subject) {
-    return subject.topics.map(topicRem).filter(Boolean).sort(remCmp);
+    var now = Date.now(), out = [];
+    subject.topics.forEach(function (t) {
+      INTERVALS.forEach(function (iv) {
+        if (t.checks[iv.key]) return;
+        var w = roundWin(t, iv);
+        if (roundState(w, now) === "soon") out.push({ late: false, due: w.end, text: "TP " + t.title + " - ทบทวนรอบ " + IVL_TH[iv.key] });
+      });
+    });
+    (subject.projects || []).forEach(function (pj) {
+      pj.steps.forEach(function (st) {
+        if (stepState(st, now) === "soon") out.push({ late: false, due: dayWin(st.due).end, text: "PJ " + pj.title + " - " + st.title });
+      });
+    });
+    return out.sort(remCmp);
   }
   function displaySubjects() {
     var codes = {}; sortedSubjects().forEach(function (x, i) { codes[x.id] = String(i + 1).padStart(3, "0"); });
@@ -351,14 +376,26 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     });
   }
   // every unchecked review round, grouped by the local day it falls due
+  var IVL_TH = { d1: "24 ชม.", d3: "3 วัน", d7: "7 วัน", d21: "21 วัน" };
+  function dayWin(ts) { var d = new Date(ts); return { start: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), end: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() }; }
+  // project step: yellow on its deadline day (24h countdown), red after it (still editable), never locked
+  function stepState(st, now) { if (st.done) return "done"; var w = dayWin(st.due); return now >= w.end ? "late" : now >= w.start ? "soon" : ""; }
+  // every unchecked item, grouped by the local day it falls due: topics as "TP title - ทบทวนรอบ N", project steps as "PJ title - step"
   function dueByDay() {
     var now = Date.now(), map = {};
     state.subjects.forEach(function (s) {
       s.topics.forEach(function (t) {
         INTERVALS.forEach(function (iv) {
           if (t.checks[iv.key]) return;
-          var w = roundWin(t, iv), k = dkey(w.start); if (roundState(w, Date.now()) === "late") return;
-          (map[k] = map[k] || []).push({ s: s, t: t, label: iv.label, due: w.start, st: roundState(w, now) });
+          var w = roundWin(t, iv), k = dkey(w.start); if (roundState(w, now) === "late") return;
+          (map[k] = map[k] || []).push({ s: s, t: t, label: iv.label, due: w.start, st: roundState(w, now), text: "TP " + t.title + " - ทบทวนรอบ " + IVL_TH[iv.key] });
+        });
+      });
+      (s.projects || []).forEach(function (pj) {
+        pj.steps.forEach(function (st) {
+          if (st.done) return;
+          var w = dayWin(st.due), k = dkey(w.start);
+          (map[k] = map[k] || []).push({ s: s, pj: pj, due: w.start, st: stepState(st, now), text: "PJ " + pj.title + " - " + st.title });
         });
       });
     });
@@ -374,7 +411,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     for (var i = 0; i < o.subjects.length; i++) {
       var s = o.subjects[i];
       if (!s || typeof s.name !== "string") return null;
-      var subject = { id: typeof s.id === "string" ? s.id : uid(), name: s.name.slice(0, 80), topics: [] };
+      var subject = { id: typeof s.id === "string" ? s.id : uid(), name: s.name.slice(0, 80), topics: [], projects: [] };
       var topics = Array.isArray(s.topics) ? s.topics : [];
       for (var j = 0; j < topics.length; j++) {
         var t = topics[j];
@@ -383,6 +420,11 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         INTERVALS.forEach(function (iv) { if (t.checks && t.checks[iv.key]) checks[iv.key] = +t.checks[iv.key] || Date.now(); });
         subject.topics.push({ id: typeof t.id === "string" ? t.id : uid(), title: t.title.slice(0, 120), at: +t.at || Date.now(), checks: checks, sum: !!t.sum });
       }
+      (Array.isArray(s.projects) ? s.projects : []).forEach(function (pj) {
+        if (!pj || typeof pj.title !== "string") return;
+        subject.projects.push({ id: typeof pj.id === "string" ? pj.id : uid(), title: pj.title.slice(0, 120), at: +pj.at || Date.now(),
+          steps: (Array.isArray(pj.steps) ? pj.steps : []).filter(function (x) { return x && typeof x.title === "string"; }).map(function (x) { return { id: typeof x.id === "string" ? x.id : uid(), title: x.title.slice(0, 120), due: +x.due || Date.now(), done: !!x.done }; }) });
+      });
       out.subjects.push(subject);
     }
     return out;
@@ -458,17 +500,16 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     revokeLib();
     var s = view.subjectId ? subj(view.subjectId) : null;
     if (view.subjectId && !s) view.subjectId = null;
-    app.innerHTML = !s ? renderHome() : view.tab === "imgs" ? renderImgsShell(s) : view.tab === "notes" ? renderNotesTab(s) : renderTopics(s);
+    app.innerHTML = !s ? renderHome() : view.tab === "imgs" ? renderImgsShell(s) : view.tab === "projects" ? renderProjects(s) : renderTopics(s);
     renderCal();
     if (s && view.tab === "topics") loadFiles(s);
     if (s && view.tab === "imgs") loadImages(s);
-    if (s && view.tab === "notes") loadNotes(s);
     if (view.rename) { var ri = document.getElementById("renInput"); if (ri) { ri.focus(); ri.select(); } }
     if (view.editDate) { var di = document.getElementById("dateIn"); if (di) { di.focus(); try { if (di.showPicker) di.showPicker(); } catch (e) {} } }
   }
 
   function remLine(r) {
-    return '<li class="rem ' + (r.late ? "late" : "soon") + '"><span class="what">' + esc(r.t.title) + '</span>' +
+    return '<li class="rem ' + (r.late ? "late" : "soon") + '"><span class="what">' + esc(r.text) + '</span>' +
       (r.late ? '' : '<span class="cd" data-cd="' + r.due + '">' + clock(r.due - Date.now()) + '</span>') + '</li>';
   }
   function renderCal() {
@@ -503,11 +544,11 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var old = document.getElementById("daydlg"); if (old) old.remove();
     cal.day = k; if (!k) return;
     var p = k.split("-"), date = new Date(+p[0], +p[1] - 1, +p[2]);
-    var items = (dueByDay()[k] || []).filter(function (x) { return x.st !== "late"; }), by = {};
+    var items = (dueByDay()[k] || []).filter(function (x) { return x.st !== "late" || x.pj; }), by = {};
     items.forEach(function (x) { (by[x.s.id] = by[x.s.id] || { s: x.s, list: [] }).list.push(x); });
     var body = Object.keys(by).map(function (id) { return by[id]; }).sort(function (a, b) { return codeOf(a.s.id) < codeOf(b.s.id) ? -1 : 1; }).map(function (g) {
       return '<div class="dsub"><button class="dsh" data-gosub="' + esc(g.s.id) + '"><span class="code">' + codeOf(g.s.id) + '</span><span>' + esc(g.s.name) + '</span></button>' +
-        g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return '<div class="dtop ' + x.st + '"><span>' + esc(x.t.title) + '</span></div>'; }).join("") + '</div>';
+        g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return '<div class="dtop ' + x.st + '"><span>' + esc(x.text) + '</span></div>'; }).join("") + '</div>';
     }).join("");
     document.body.insertAdjacentHTML("beforeend", '<div class="dlg" id="daydlg" data-dayclose="bg"><div class="dlgbox" role="dialog" aria-modal="true"><div class="calhead"><h2 class="ttl">' +
       date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</h2><button class="calbtn" data-dayclose="x" aria-label="Close">✕</button></div>' +
@@ -516,7 +557,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   function renderHome() {
     var cards = displaySubjects().map(function (x) {
       var yellow = !!x.rank;
-      var list = x.rems.slice().sort(function (a, b) { return b.t.at - a.t.at; });   // newest topic first
+      var list = x.rems.slice().slice();   // soonest deadline first
       return '<div class="scard ' + (yellow ? "tint-soon ypv" : "") + '" role="button" tabindex="0" data-cid="' + esc(x.s.id) + '" data-topics="' + esc(x.s.id) + '"><div class="hrow" style="flex-wrap:nowrap"><div class="name" style="flex:1;min-width:0"><span class="code">' + x.code + '</span><span>' + esc(x.s.name) + '</span></div></div>' +
         (list.length ? '<ul class="rems">' + list.map(remLine).join("") + '</ul>' : '') + '</div>';
     }).join("");
@@ -555,7 +596,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
            '<button class="btn ghost" data-cancel="1">Cancel</button></div>' : '') +
       (view.msg ? '<div class="note' + (view.msg.warn ? " warn" : "") + '">' + esc(view.msg.text) + '</div>' : '') +
       '<div class="tabs"><button class="tab' + (view.tab === "topics" ? " on" : "") + '" data-topics="' + esc(s.id) + '">Topic</button>' +
-      '<button class="tab' + (view.tab === "notes" ? " on" : "") + '" data-notes="' + esc(s.id) + '">Note (โน้ต)</button>' +
+      '<button class="tab' + (view.tab === "projects" ? " on" : "") + '" data-projects="' + esc(s.id) + '">Project</button>' +
       '<button class="tab' + (view.tab === "imgs" ? " on" : "") + '" data-imgs="' + esc(s.id) + '">Gallery (แกลเลอรี)</button></div>';
   }
   function renderTopics(s) {
@@ -593,6 +634,30 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       '<input type="date" id="topicDate" value="' + todayStr() + '" aria-label="Date studied"><button class="btn" type="submit">Add</button></form>' +
       (s.topics.length ? topics : '<div class="empty">No topics yet</div>');
   }
+
+  function renderProjects(s) {
+    var now = Date.now(), list = (s.projects || []).slice().sort(function (a, b) { return a.at - b.at; });
+    var cards = list.map(function (pj) {
+      var rows = pj.steps.map(function (st) {
+        var cls = stepState(st, now), id = esc(pj.id) + '|' + esc(st.id), w = dayWin(st.due);
+        var when = cls === "done" ? "Done" : cls === "late" ? "Overdue" : cls === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "";
+        return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done">' +
+          '<input type="text" class="ptitle" data-ptitle="' + id + '" value="' + esc(st.title) + '" maxlength="120" aria-label="Step name">' +
+          '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + when + '</span>' +
+          '<button class="btn ghost small b-del" data-delstep="' + id + '" aria-label="Delete step">✕</button></div>';
+      }).join("");
+      var titleBlock = view.rename === "p:" + pj.id ? renForm("p:" + pj.id, pj.title, 120)
+        : '<div class="ttrow"><div class="topic-title">' + esc(pj.title) + '</div><button class="tlink" data-askren="p:' + esc(pj.id) + '" aria-label="Rename project">Rename</button></div>';
+      return '<div class="topic"><div class="topic-head"><div style="min-width:0;flex:1">' + titleBlock + '<div class="topic-date">Start ' + fmtY(pj.at) + '</div></div>' +
+        '<span class="row"><button class="btn ghost small b-del" data-askdelp="' + esc(pj.id) + '" aria-label="Delete project">Delete</button></span></div>' +
+        '<div class="plist">' + rows + '</div><div class="row"><button class="btn small" data-addstep="' + esc(pj.id) + '" aria-label="Add step">+</button></div></div>';
+    }).join("");
+    return subjectHead(s) +
+      '<form class="addrow" id="addProject"><input type="text" id="projTitle" placeholder="New project" maxlength="120" autocomplete="off" aria-label="Project title">' +
+      '<input type="date" id="projDate" value="' + todayStr() + '" aria-label="Start date"><button class="btn" type="submit">Add</button></form>' +
+      (list.length ? cards : '<div class="empty">No projects yet</div>');
+  }
+  function findStep(key) { var p = key.split("|"), s = subj(view.subjectId), pj = s && (s.projects || []).filter(function (x) { return x.id === p[0]; })[0]; return pj ? { pj: pj, st: pj.steps.filter(function (x) { return x.id === p[1]; })[0] } : null; }
 
   function isImage(r) { return /^image\//.test(r.type || ""); }
   function fmtSize(n) { return n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
@@ -1372,6 +1437,13 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       if (!name) return;
       state.subjects.push({ id: uid(), name: name, topics: [] });
       view.msg = null; persist(); render();
+    } else if (e.target.id === "addProject") {
+      var ptitle = document.getElementById("projTitle").value.trim(), ps = subj(view.subjectId);
+      if (!ptitle || !ps) return;
+      var start = stampFor(document.getElementById("projDate").value);
+      (ps.projects = ps.projects || []).push({ id: uid(), title: ptitle, at: start, steps: [{ id: uid(), title: "หัวข้อที่ 1", due: start, done: false }] });
+      persist(); render();
+      var pin = document.getElementById("projTitle"); if (pin) pin.focus();
     } else if (e.target.id === "addTopic") {
       var title = document.getElementById("topicTitle").value.trim();
       if (!title) return;
@@ -1381,11 +1453,12 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var inp = document.getElementById("topicTitle"); if (inp) inp.focus();
     }
   });
-  var SEL = "[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
+  var SEL = "[data-projects],[data-askdelp],[data-addstep],[data-delstep],[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
   function doRename(key) {
     var inp = document.getElementById("renInput"), val = inp ? inp.value.trim() : ""; if (!val) return;
     var p = key.split(":"), s = subj(view.subjectId); if (!s) return;
     if (p[0] === "s") s.name = val.slice(0, 80);
+    else if (p[0] === "p") { var pj = (s.projects || []).filter(function (x) { return x.id === p[1]; })[0]; if (pj) pj.title = val.slice(0, 120); }
     else { var t = s.topics.filter(function (x) { return x.id === p[1]; })[0]; if (t) t.title = val.slice(0, 120); }
     view.rename = null; persist(); render();
   }
@@ -1401,6 +1474,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     else if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
     else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
     else if (d.nexp) { exportNoteRow(view.subjectId, d.nexp); return; }
+    else if (d.projects) { view.subjectId = d.projects; view.tab = "projects"; view.confirm = null; view.viewer = null; view.gconfirm = false; }
+    else if (d.askdelp) { var pid0 = d.askdelp; confirmDlg("Delete this project and all its steps?", "Delete", function () { var s0 = subj(view.subjectId); if (!s0) return; s0.projects = (s0.projects || []).filter(function (x) { return x.id !== pid0; }); persist(); render(); }); return; }
+    else if (d.addstep) { var s1 = subj(view.subjectId), pj1 = s1 && (s1.projects || []).filter(function (x) { return x.id === d.addstep; })[0]; if (pj1) { pj1.steps.push({ id: uid(), title: "หัวข้อที่ " + (pj1.steps.length + 1), due: stampFor(todayStr()), done: false }); persist(); } }
+    else if (d.delstep) { var f1 = findStep(d.delstep); if (f1 && f1.st) { f1.pj.steps = f1.pj.steps.filter(function (x) { return x !== f1.st; }); persist(); } }
     else if (d.notes) { view.subjectId = d.notes; view.tab = "notes"; view.confirm = null; view.viewer = null; view.gconfirm = false; }
     else if (d.askren) { view.rename = d.askren; view.editDate = null; }
     else if (d.cancelren) { view.rename = null; }
@@ -1483,6 +1560,14 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (t.id === "libTopic") { view.libTopic = t.value; return; }
     if (t.id === "libFileGen") { if (t.files && t.files.length && view.subjectId) addFiles(t.files, view.subjectId, null); return; }
     if (t.id === "libFileTopic") { if (t.files && t.files.length && view.subjectId && view.libTopic) addFiles(t.files, view.subjectId, view.libTopic); return; }
+    var pk = t.getAttribute && (t.getAttribute("data-pstep") || t.getAttribute("data-ptitle") || t.getAttribute("data-pdue"));
+    if (pk) {
+      var fs = findStep(pk); if (!fs || !fs.st) return;
+      if (t.hasAttribute("data-pstep")) fs.st.done = !!t.checked;
+      else if (t.hasAttribute("data-ptitle")) { var nv = t.value.trim(); if (nv) fs.st.title = nv.slice(0, 120); }
+      else if (t.value) fs.st.due = stampFor(t.value);
+      persist(); render(); return;
+    }
     if (t.id === "dateIn") {
       var dt = subj(view.subjectId), tp0 = dt && dt.topics.filter(function (x) { return x.id === t.getAttribute("data-datein"); })[0];
       if (tp0 && t.value) { tp0.at = stampFor(t.value); view.editDate = null; persist(); render(); }
