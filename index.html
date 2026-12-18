@@ -206,8 +206,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn.b-open { color: #a9bddb; border-color: rgba(143,167,201,.42); background: rgba(143,167,201,.10); }
 .btn.b-dl { color: #8fc9b6; border-color: rgba(111,175,155,.42); background: rgba(111,175,155,.10); }
-.btn.b-del { color: #e3949b; border-color: rgba(214,125,133,.42); background: rgba(214,125,133,.10); }
-.btn.b-go { color: #c4b5e0; border-color: rgba(168,150,205,.42); background: rgba(168,150,205,.10); }
+.btn.b-del { color: #b99393; border-color: var(--line); background: transparent; }
+.btn.b-go { color: #ffffff; border-color: var(--line); background: transparent; }
 .linkrename { background: none; border: 0; color: #a9bddb; font-weight: 600; padding: 6px 10px; }
 .tlink { background: none; border: 0; color: #a9bddb; font-size: .8125rem; padding: 2px 6px; flex: none; }
 .ttrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -240,10 +240,8 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .prow.done .pst { color: var(--done); }
 .plist { display: flex; flex-direction: column; gap: 8px; }
 .ev { --evc: var(--line); display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(90px, 34%); gap: 8px; align-items: stretch; font-size: .875rem; min-width: 0; }
-.ev > span { display: block; border: 1px solid var(--evc); border-radius: 10px; padding: 7px 10px; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; background: var(--bg); }
+.ev > span { display: block; border: 1px solid var(--evc); border-radius: 10px; padding: 7px 10px; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; background: transparent; }
 .ev > span:first-child { text-align: center; font-weight: 800; text-transform: uppercase; padding-left: 0; padding-right: 0; }
-.ev.soon > span { background: var(--soon-soft); }
-.ev.late > span { background: rgba(255,107,107,.09); }
 .evwrap { display: flex; align-items: center; gap: 10px; }
 .evwrap .ev { flex: 1; }
 .evwrap .cd { width: 80px; text-align: right; margin: 0; flex: none; color: var(--soon); }
@@ -251,8 +249,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .tmain { flex: 1; min-width: 0; }
 .ibtn { min-width: 40px; padding: 6px 10px; display: inline-flex; align-items: center; justify-content: center; }
 .ibtn svg { display: block; }
-.btn.b-go2 { color: #e2d6ff; border-color: rgba(139,92,246,.7); background: rgba(139,92,246,.26); }
-.wbsum { width: 22px; height: 22px; accent-color: #8b5cf6; margin: 0 8px; flex: none; cursor: pointer; }
+
+.wbsum { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0 10px; flex: none; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); border-radius: 6px; background: transparent; display: grid; place-content: center; }
+.wbsum::after { content: "✓"; color: #4ade80; font-size: 17px; font-weight: 800; line-height: 1; transform: scale(0); transition: transform .12s; }
+.wbsum:checked::after { transform: scale(1); }
 .seldel { display: flex; gap: 6px; align-items: center; }
 .wbb svg { display: block; }
 @media (max-width: 520px) { .topic-head { flex-wrap: wrap; } .tbtns { flex-wrap: wrap; } }
@@ -274,7 +274,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .subh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .frow.fsel { grid-template-columns: 26px 44px minmax(0, 1fr); }
 .fchk { width: 20px; height: 20px; accent-color: #ffffff; margin: 0; }
-.bulk { justify-content: flex-start; padding: 2px 4px 6px; }
+.bulk { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 2px 4px 8px; flex-wrap: nowrap; }
+.bact { display: flex; gap: 6px; overflow: hidden; max-width: 0; opacity: 0; visibility: hidden; transition: max-width .32s ease, opacity .25s ease, visibility 0s linear .32s; }
+.bact.show { max-width: 240px; opacity: 1; visibility: visible; transition: max-width .32s ease, opacity .3s ease .05s, visibility 0s; }
 .selall { display: inline-flex; align-items: center; gap: 8px; }
 @media (hover: hover) {
   .scard, .topic, .step, .prow, .frow, .nrow, .cday:not(.blank), .tab, .btn, .calbtn, .pbtn, .gthumb { transition: transform .16s ease, box-shadow .16s ease; }
@@ -282,6 +284,16 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   .topic:hover { transform: scale(1.006) translateY(-2px); }
   .btn:hover:not(:disabled), .calbtn:hover, .pbtn:hover, .gthumb:hover { transform: scale(1.07) translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
 }
+.ev > span:first-child { display: flex; align-items: center; justify-content: center; padding: 6px 0; }
+.ev > span:first-child svg { display: block; }
+.btn.on-sum { background: rgba(120,200,150,.07); border-color: rgba(120,200,150,.28); color: #d3e6d9; }
+.dwrap { display: block; }
+.dtxt { cursor: default; }
+.dpop { overflow: hidden; max-height: 0; opacity: 0; margin-top: 0; display: flex; flex-wrap: wrap; gap: 6px; transition: max-height .3s ease, opacity .3s ease, margin-top .3s ease; }
+.dpop.open { max-height: 260px; opacity: 1; margin-top: 8px; }
+.dchip { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: .75rem; color: var(--ink); background: transparent; overflow-wrap: anywhere; }
+.dchip b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+.wbst:empty { display: none; }
 </style>
 </head>
 <body>
@@ -314,7 +326,12 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   var ICO_TRASH = ico('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>', 18);
   var ICO_UP = ico('<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>');
   var ICO_DOWN = ico('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>');
-  var ICO_SHARE = ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>');
+  var ICO_SHARE_OLD = ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>');
+  var ICO_SHARE = ico('<path d="M21 12l-7-7v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19z"/>');
+  var ICO_QUILL = ico('<path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8L2 22"/><path d="M17.5 15H9"/>', 20);
+  var ICO_GEAR = ico('<path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/>', 20);
+  var ICO_RECYCLE = ico('<path d="M7 19H4.815a1.83 1.83 0 01-1.57-.881 1.785 1.785 0 01-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 001.556-.89 1.784 1.784 0 000-1.775l-1.226-2.12"/><path d="M14 16l-3 3 3 3"/><path d="M8.293 13.596L7.196 9.5 3.1 10.598"/><path d="M9.344 5.811l1.093-1.892A1.83 1.83 0 0111.985 3a1.784 1.784 0 011.546.888l3.943 6.843"/><path d="M13.378 9.633l4.096 1.098 1.097-4.096"/>');
+  var NOTE_ICON = ico('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>');
   var LS_KEY = "review-tracker-v1";
   var state = { subjects: [] };
   var view = { open: {}, subjectId: null, tab: "topics", confirm: null, pending: null, msg: null, viewer: null, gconfirm: false, libTopic: "", rename: null, editDate: null, edit: {}, fsel: {} };
@@ -561,7 +578,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   }
 
   // 3 adjoined boxes: [TP/PJ] [title] [interval / step]
-  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span>' + kind + '</span><span>' + esc(name) + '</span><span>' + esc(tail) + '</span></div>'; }
+  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span title="' + (kind === "TP" ? "Topic" : "Project") + '" aria-label="' + (kind === "TP" ? "Topic" : "Project") + '">' + (kind === "TP" ? ICO_QUILL : ICO_GEAR) + '</span><span>' + esc(name) + '</span><span>' + esc(tail) + '</span></div>'; }
   function remLine(r) { return '<li class="evwrap">' + evRow(r.kind, r.name, r.tail, "soon") + '<span class="cd" data-cd="' + r.due + '">' + clock(r.due - Date.now()) + '</span></li>'; }
   function renderCal() {
     var el = document.getElementById("cal"); if (!el) return;
@@ -637,7 +654,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   function subjectHead(s) {
     var c = view.confirm === "s:" + s.id;
     return '<header class="subbar"><button class="back" data-home="1">← Subjects</button><span class="sp"></span>' +
-      '<button class="linkdanger" data-askdels="' + esc(s.id) + '">Delete subject</button></header>' +
+      '<button class="btn ghost small ibtn b-del" data-askdels="' + esc(s.id) + '" aria-label="Delete subject" title="Delete subject">' + ICO_TRASH + '</button></header>' +
       '<h1 class="subh"><span class="code">' + codeOf(s.id) + '</span><span style="min-width:0;overflow-wrap:anywhere">' + esc(s.name) + '</span><button class="pbtn" data-askren="s:' + esc(s.id) + '" aria-label="Rename subject" title="Rename">' + PENCIL_ICON + '</button></h1>' +
       (view.rename === "s:" + s.id ? renForm("s:" + s.id, s.name, 80) : '') +
       (c ? '<div class="note warn">Type <b>confirm</b> to delete this subject and everything in it.</div>' +
@@ -648,6 +665,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       '<div class="tabs"><button class="tab' + (view.tab === "topics" ? " on" : "") + '" data-topics="' + esc(s.id) + '">Topic</button>' +
       '<button class="tab' + (view.tab === "projects" ? " on" : "") + '" data-projects="' + esc(s.id) + '">Project</button>' +
       '<button class="tab' + (view.tab === "imgs" ? " on" : "") + '" data-imgs="' + esc(s.id) + '">Gallery</button></div>';
+  }
+  function dateHov(key, text, pop) {
+    return '<div class="dwrap" data-dwrap="' + esc(key) + '"><span class="dtxt" data-dhov="1">' + text + '</span><div class="dpop' + (view.dpop === key ? " open" : "") + '" data-dpop="' + esc(key) + '">' + pop + '</div></div>';
   }
   function storageControls() {
     return idb
@@ -662,19 +682,20 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var topics = sorted.map(function (t) {
       var steps = INTERVALS.map(function (iv) {
         var w = roundWin(t, iv), done = !!t.checks[iv.key], st = roundState(w, now), past = st === "late";
-        var cls = done ? (+t.checks[iv.key] >= w.end ? "latedone" : "done") : past ? "missed" : st;   // ticked after its day = soft orange; never locked
+        var onTime = done && +t.checks[iv.key] < w.end, locked = onTime && past;   // ticked in time and midnight has passed: green for good
+        var cls = (done ? (onTime ? "done" : "latedone") : past ? "missed" : st) + (locked ? " locked" : "");
         var when = past || done ? "" : st === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : fmt(w.start);
-        return '<label class="step ' + cls + '"><input type="checkbox" data-check="' + esc(t.id) + '|' + iv.key + '"' + (done ? " checked" : "") + '>' +
+        return '<label class="step ' + cls + '"><input type="checkbox" data-check="' + esc(t.id) + '|' + iv.key + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + '>' +
           '<span class="lbl">' + iv.label + '</span><span class="when">' + when + '</span></label>';
       }).join("");
       var key = "t:" + t.id, ed = !!view.edit[key], id = esc(t.id);
       var pen = '<button class="pbtn' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode" title="Edit">' + (ed ? CHECK_ICON : PENCIL_ICON) + '</button>';
       var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ttitle="' + id + '" value="' + esc(t.title) + '" maxlength="120" aria-label="Topic name">' : '<div class="topic-title">' + esc(t.title) + '</div>') + pen + '</div>';
-      var dateEl = ed ? '<input type="date" class="dateIn" data-tdate="' + id + '" value="' + ymd(t.at) + '" aria-label="Study date">' : fmtY(t.at);
+      var dateEl = ed ? '<input type="date" class="dateIn" data-tdate="' + id + '" value="' + ymd(t.at) + '" aria-label="Study date">' : dateHov(key, fmtY(t.at), INTERVALS.map(function (iv) { return '<span class="dchip"><b>' + iv.label + '</b>' + fmt(roundWin(t, iv).start) + '</span>'; }).join(""));
       return '<div class="topic"><div class="topic-head"><div class="tmain">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
         '<span class="row tbtns"><button class="btn ghost small ibtn b-edit" data-files="' + id + '" aria-label="Files" title="Files">' + BOX_ICON + '</button>' +
-                '<button class="btn ghost small ' + (t.sum ? "b-go2" : "b-go") + '" data-note="' + id + '" aria-label="Open note">Note</button>' +
-        '<button class="btn ghost small b-del" data-askdelt="' + id + '" aria-label="Delete topic">Delete</button></span>' +
+                '<button class="btn ghost small ibtn b-edit' + (t.sum ? " on-sum" : "") + '" data-note="' + id + '" aria-label="Open note" title="Note">' + NOTE_ICON + '</button>' +
+        '<button class="btn ghost small ibtn b-del" data-askdelt="' + id + '" aria-label="Delete topic" title="Delete">' + ICO_TRASH + '</button></span>' +
         '</div><div class="steps">' + steps + '</div></div>';
     }).join("");
     var controls = storageControls();
@@ -696,7 +717,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done">' +
           '<input type="text" class="ptitle" data-ptitle="' + id + '" value="' + esc(st.title) + '" maxlength="120" aria-label="Step name">' +
           '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + cd + '</span>' +
-          '<button class="btn ghost small b-del" data-delstep="' + id + '" aria-label="Delete step">✕</button></div>';
+          '<button class="btn ghost small ibtn b-del" data-delstep="' + id + '" aria-label="Delete step" title="Delete">' + ICO_TRASH + '</button></div>';
       }
       var body;
       if (ed) body = '<div class="plist">' + steps.map(function (x) { return row(x, false); }).join("") + '</div><div class="row"><button class="btn small" data-addstep="' + pid + '" aria-label="Add step">+ Add</button></div>';
@@ -704,10 +725,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       else body = '<div class="plist">' + row(steps[0], steps.length > 1) + (steps.length > 1 ? '<div class="plist" data-body="' + key + '"' + (open ? '' : ' hidden') + '>' + steps.slice(1).map(function (x) { return row(x, false); }).join("") + '</div>' : '') + '</div>';
       var pen = '<button class="pbtn' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode" title="Edit">' + (ed ? CHECK_ICON : PENCIL_ICON) + '</button>';
       var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ptitleh="' + pid + '" value="' + esc(pj.title) + '" maxlength="120" aria-label="Project title">' : '<div class="topic-title">' + esc(pj.title) + '</div>') + pen + '</div>';
-      var dateEl = ed ? '<input type="date" class="dateIn" data-pstart="' + pid + '" value="' + ymd(pj.at) + '" aria-label="Start date">' : fmtY(pj.at);
+      var dateEl = ed ? '<input type="date" class="dateIn" data-pstart="' + pid + '" value="' + ymd(pj.at) + '" aria-label="Start date">' : dateHov(key, fmtY(pj.at), steps.slice(0, 8).map(function (x) { return '<span class="dchip"><b>' + fmt(x.due) + '</b>' + esc(x.title) + '</span>'; }).join("") + (steps.length > 8 ? '<span class="dchip">…</span>' : ''));
       return '<div class="topic"><div class="topic-head"><div class="tmain">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
         '<span class="row tbtns"><button class="btn ghost small ibtn b-edit" data-files="' + pid + '" aria-label="Files" title="Files">' + BOX_ICON + '</button>' +
-                '<button class="btn ghost small b-del" data-askdelp="' + pid + '" aria-label="Delete project">Delete</button></span></div>' + body + '</div>';
+                '<button class="btn ghost small ibtn b-del" data-askdelp="' + pid + '" aria-label="Delete project" title="Delete">' + ICO_TRASH + '</button></span></div>' + body + '</div>';
     }).join("");
     return subjectHead(s) +
       '<form class="addrow" id="addProject"><input type="text" id="projTitle" placeholder="New project" maxlength="120" autocomplete="off" aria-label="Project title">' +
@@ -750,14 +771,14 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     return '<div class="frow' + (st ? " fsel" : "") + '">' + (st ? '<input type="checkbox" class="fchk" data-fsel="' + id + '"' + (view.fsel[r.id] ? " checked" : "") + ' aria-label="Select file">' : '') +
       '<div class="ficon">' + esc(extOf(r.name)) + '</div><div style="min-width:0"><div class="fname">' + esc(r.name) + '</div><div class="fmeta">' + fmtSize(r.blob.size) + '</div></div>' +
       '<div class="facts"><button class="btn ghost small ibtn b-edit" data-openf="' + id + '" aria-label="Open" title="Open">' + ICO_UP + '</button><button class="btn ghost small ibtn b-edit" data-dl="' + id + '" aria-label="Download" title="Download">' + ICO_DOWN + '</button>' +
-      (st ? '<button class="btn ghost small ibtn b-edit" data-totopic="' + id + '" aria-label="To Topic / Project" title="To Topic / Project">' + ICO_SHARE + '</button><button class="btn ghost small b-del" data-askdelimg="' + id + '">Delete</button>'
-          : '<button class="btn ghost small b-go" data-unattach="' + id + '">To Storage</button>') + '</div></div>';
+      (st ? '<button class="btn ghost small ibtn b-edit" data-totopic="' + id + '" aria-label="To Topic / Project" title="To Topic / Project">' + ICO_SHARE + '</button><button class="btn ghost small ibtn b-del" data-askdelimg="' + id + '" aria-label="Delete" title="Delete">' + ICO_TRASH + '</button>'
+          : '<button class="btn ghost small ibtn b-edit" data-unattach="' + id + '" aria-label="To Storage" title="To Storage">' + ICO_RECYCLE + '</button>') + '</div></div>';
   }
   function selIds() { return Object.keys(view.fsel).filter(function (k) { return view.fsel[k]; }); }
   function targets(id) { var l = selIds(); return (view.fsel[id] && l.length > 1) ? l : [id]; }
   function updBulk() {
-    var n = selIds().length, boxes = app.querySelectorAll("[data-fsel]"), all = app.querySelector("[data-fselall]");
-    ["bopen", "bdl", "bshare"].forEach(function (k) { var b = app.querySelector("[data-" + k + "]"); if (b) b.disabled = n === 0; });
+    var n = selIds().length, boxes = app.querySelectorAll("[data-fsel]"), all = app.querySelector("[data-fselall]"), ba = app.querySelector("#bact");
+    if (ba) ba.classList.toggle("show", n > 0);
     if (all) { all.checked = boxes.length > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
   }
   function loadFiles(s) {
@@ -772,9 +793,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var ids = {}; s.topics.forEach(function (t) { ids[t.id] = true; }); (s.projects || []).forEach(function (pj) { ids[pj.id] = true; });
       var stor = files.filter(function (r) { return !r.topicId || !ids[r.topicId]; });
       var keepSel = {}; stor.forEach(function (r) { if (view.fsel[r.id]) keepSel[r.id] = true; }); view.fsel = keepSel;
-      sl.innerHTML = stor.length ? '<div class="row bulk"><label class="selall"><input type="checkbox" class="fchk" data-fselall="1" aria-label="Select all"><span class="fmeta">All</span></label><span class="sp"></span>' +
-        '<button class="btn ghost small ibtn b-edit" data-bopen="1" title="Open selected" aria-label="Open selected" disabled>' + ICO_UP + '</button><button class="btn ghost small ibtn b-edit" data-bdl="1" title="Download selected" aria-label="Download selected" disabled>' + ICO_DOWN + '</button>' +
-        '<button class="btn ghost small ibtn b-edit" data-bshare="1" title="Send selected to Topic / Project" aria-label="Send selected" disabled>' + ICO_SHARE + '</button></div>' + stor.map(function (r) { return fileRow(r, "stor"); }).join("") : '<div class="empty">Empty</div>';
+      sl.innerHTML = stor.length ? '<div class="bulk"><label class="selall"><input type="checkbox" class="fchk" data-fselall="1" aria-label="Select all"><span class="fmeta">All</span></label>' +
+        '<div class="bact" id="bact"><button class="btn ghost small ibtn b-edit" data-bopen="1" title="Open selected" aria-label="Open selected">' + ICO_UP + '</button><button class="btn ghost small ibtn b-edit" data-bdl="1" title="Download selected" aria-label="Download selected">' + ICO_DOWN + '</button>' +
+        '<button class="btn ghost small ibtn b-edit" data-bshare="1" title="Send selected to Topic / Project" aria-label="Send selected">' + ICO_SHARE + '</button><button class="btn ghost small ibtn b-del" data-bdel="1" title="Delete selected" aria-label="Delete selected">' + ICO_TRASH + '</button></div></div>' + stor.map(function (r) { return fileRow(r, "stor"); }).join("") : '<div class="empty">Empty</div>';
       updBulk();
       view.stor = stor.map(function (r) { return { id: r.id, name: r.name }; });
       var sc = document.getElementById("storCnt"); if (sc) sc.textContent = stor.length ? stor.length : "";
@@ -855,7 +876,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       (i < n - 1 ? '<button class="vbtn nav" style="right:max(8px, env(safe-area-inset-right, 0px))" data-gnext="1" aria-label="Next">›</button>' : "") +
       '<div class="vbottom">' + (view.gconfirm
         ? '<button class="vbtn" data-gdel="1" style="color:#e3949b">Delete</button><button class="vbtn" data-gdelno="1">Cancel</button>'
-        : '<button class="vbtn" data-dl="' + esc(r.id) + '">Download</button><button class="vbtn" data-gdelask="1" style="color:#e3949b">Delete</button>') + '</div></div>');
+        : '<button class="vbtn" data-dl="' + esc(r.id) + '">Download</button><button class="vbtn" data-gdelask="1" style="color:#b99393" aria-label="Delete" title="Delete">' + ICO_TRASH + '</button>') + '</div></div>');
   }
   function addImages(files, sid) {
     var list = Array.prototype.filter.call(files, function (f) { return /^image\//.test(f.type); });
@@ -932,7 +953,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var TOOLS = [["hand", ICO_HAND, "Pan (hand)"], ["select", "↖", "Select (drag a box)"], ["pen", ICO_PEN, "Pen"], ["hl", ICO_HL, "Highlighter"], ["eraser", '<span class="eri" style="color:#ff5c8a">⌫</span>', "Object eraser (deletes the whole stroke)"], ["eraser2", '<span class="eri" style="color:#3ddc84">◍</span>', "Point eraser (erases part of a stroke)"], ["text", "T", "Text box"], ["rect", "▭", "Rectangle"], ["ell", "◯", "Ellipse"], ["line", "／", "Line"], ["arrow", "→", "Arrow"]];
     var wb = document.createElement("div"); wb.className = "wb"; wb.id = "wb";
     wb.innerHTML = '<canvas id="wbc"></canvas><div id="wbt"></div>' +
-      '<div class="wbtop"><button class="wbb" data-act="back">← Back</button><b class="wbtitle">' + esc(title) + '</b><input type="checkbox" class="wbsum" id="wbsum" title="Note summarised" aria-label="Note summarised"><span class="wm2" id="wbwm"></span><span class="wbst" id="wbst"></span><span class="sp"></span>' +
+      '<div class="wbtop"><button class="wbb" data-act="back">← Back</button><b class="wbtitle">' + esc(title) + '</b><input type="checkbox" class="wbsum" id="wbsum" title="Note summarised" aria-label="Note summarised"><span class="wbst" id="wbst"></span><span class="sp"></span>' +
       '<button class="wbb" data-act="undo" title="Undo">↶</button><button class="wbb" data-act="redo" title="Redo">↷</button>' +
       '<button class="wbb" data-act="zout" title="Zoom out">−</button><span id="wbz" class="wbz">100%</span><button class="wbb" data-act="zin" title="Zoom in">+</button><button class="wbb" data-act="fit">Fit</button>' +
       '<button class="wbb" data-act="clear">Clear</button><button class="wbb" data-act="file" title="File" aria-label="File menu">' + FILE_ICON + '</button></div>' +
@@ -1072,7 +1093,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     function sizeCanvas() { var dpr = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); dirty = true; }
     sizeCanvas(); window.addEventListener("resize", sizeCanvas);
 
-    function status(t) { var e = document.getElementById("wbst"); if (e) e.textContent = t; }
+    function status(t) { var e = document.getElementById("wbst"); if (e) e.textContent = (t === "Saved" || t === "…" || t === "Saving…") ? "" : t; }
     function applyView() { layer.style.transform = "translate(" + vw.x + "px," + vw.y + "px) scale(" + vw.k + ")"; var z = document.getElementById("wbz"); if (z) z.textContent = Math.round(vw.k * 100) + "%"; dirty = true; placeMini(); scheduleSave(); }
     function snapPct(k) { return Math.min(400, Math.max(25, Math.round(k * 4) * 25)); }   // 25% steps only
     function setZoom(k, cx, cy) { k = Math.min(4, Math.max(.25, k)); var f = k / vw.k; vw.x = cx - (cx - vw.x) * f; vw.y = cy - (cy - vw.y) * f; vw.k = k; applyView(); }
@@ -1549,7 +1570,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var inp = document.getElementById("topicTitle"); if (inp) inp.focus();
     }
   });
-  var SEL = "[data-bopen],[data-bdl],[data-bshare],[data-files],[data-edit],[data-projects],[data-askdelp],[data-addstep],[data-delstep],[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
+  var SEL = "[data-bdel],[data-bopen],[data-bdl],[data-bshare],[data-files],[data-edit],[data-projects],[data-askdelp],[data-addstep],[data-delstep],[data-nexp],[data-notes],[data-askren],[data-ren],[data-cancelren],[data-editdate],[data-totopic],[data-note],[data-tog],[data-attach],[data-unattach],[data-topics],[data-home],[data-askdelt],[data-delt],[data-askdels],[data-dels],[data-cancel],[data-export],[data-doimport],[data-cancelimport],[data-closeviewer],[data-askdelimg],[data-delimg],[data-openf],[data-dl],[data-uptopic],[data-imgs],[data-gview],[data-gprev],[data-gnext],[data-gdelask],[data-gdelno],[data-gdel]";
   // send one or several Storage files to a Topic / Project
   function pickTarget(ids) {
     ids = ids.filter(function (i) { return libCache[i]; }); if (!ids.length) return;
@@ -1603,6 +1624,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     else if (d.editdate) { view.editDate = d.editdate; view.rename = null; }
     else if (d.totopic) { pickTarget(targets(d.totopic)); return; }
     else if (d.bshare) { pickTarget(selIds()); return; }
+    else if (d.bdel) { var bl = selIds(); if (!bl.length) return; confirmDlg(bl.length > 1 ? "Delete selected files?" : "Delete this file?", "Delete", function () { view.fsel = {}; Promise.all(bl.map(function (i) { return imgDel(i).catch(function () {}); })).then(render); }); return; }
     else if (d.bopen) { selIds().forEach(openFile); return; }
     else if (d.bdl) { selIds().forEach(function (id, i) { setTimeout(function () { downloadFile(id); }, i * 300); }); return; }
     else if (d.tog) {
@@ -1620,7 +1642,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     else if (d.home) { view.subjectId = null; view.confirm = null; view.viewer = null; }
     else if (d.askdelt) { var tid0 = d.askdelt; confirmDlg("Delete this topic and its files?", "Delete", function () { var s0 = subj(view.subjectId); if (!s0) return; s0.topics = s0.topics.filter(function (t) { return t.id !== tid0; }); persist(); delTopicFiles(s0.id, tid0).then(render); }); return; }
     else if (d.askdels) view.confirm = "s:" + d.askdels;
-    else if (d.askdelimg) { var iid0 = d.askdelimg; confirmDlg("Delete this file?", "Delete", function () { imgDel(iid0).catch(function () {}).then(render); }); return; }
+    else if (d.askdelimg) { var dl0 = targets(d.askdelimg); confirmDlg(dl0.length > 1 ? "Delete selected files?" : "Delete this file?", "Delete", function () { view.fsel = {}; Promise.all(dl0.map(function (i) { return imgDel(i).catch(function () {}); })).then(render); }); return; }
     else if (d.cancel) view.confirm = null;
     else if (d.openf) { targets(d.openf).forEach(openFile); return; }
     else if (d.dl) { targets(d.dl).forEach(function (id, i) { setTimeout(function () { downloadFile(id); }, i * 300); }); return; }
@@ -1707,6 +1729,27 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   app.addEventListener("keydown", function (e) {
     if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("scard")) { e.preventDefault(); e.target.click(); }
     if (e.target.id === "renInput" && e.key === "Enter") { e.preventDefault(); if (view.rename) doRename(view.rename); }
+  });
+  // date popup: opens after 0.5 s of hovering the date, closes 2.5 s after the pointer left both the date and the popup
+  var dTimers = {};
+  function dt(k) { return dTimers[k] || (dTimers[k] = { open: 0, close: 0 }); }
+  function setPop(key, on) {
+    app.querySelectorAll(".dpop.open").forEach(function (n) { if (n.getAttribute("data-dpop") !== key || !on) n.classList.remove("open"); });
+    if (on) { var el = app.querySelector('[data-dpop="' + key + '"]'); if (el) el.classList.add("open"); view.dpop = key; } else if (view.dpop === key) view.dpop = null;
+  }
+  app.addEventListener("mouseover", function (e) {
+    var w = e.target.closest && e.target.closest("[data-dwrap]"); if (!w) return;
+    if (e.relatedTarget && w.contains(e.relatedTarget)) return;
+    var key = w.getAttribute("data-dwrap"), h = dt(key);
+    clearTimeout(h.close);
+    if (view.dpop !== key && e.target.closest("[data-dhov]")) { clearTimeout(h.open); h.open = setTimeout(function () { setPop(key, true); }, 500); }
+  });
+  app.addEventListener("mouseout", function (e) {
+    var w = e.target.closest && e.target.closest("[data-dwrap]"); if (!w) return;
+    if (e.relatedTarget && w.contains(e.relatedTarget)) return;
+    var key = w.getAttribute("data-dwrap"), h = dt(key);
+    clearTimeout(h.open);
+    if (view.dpop === key) { clearTimeout(h.close); h.close = setTimeout(function () { setPop(key, false); }, 2500); }
   });
   app.addEventListener("focusout", function (e) {
     if (e.target.id !== "dateIn") return;
