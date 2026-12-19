@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Review Tracker</title>
+<title>OLD BOOK</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one column. Subjects stack top to bottom; each card lists what is overdue (red) or nearly due (yellow). */
@@ -271,7 +271,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .pbtn { background: none; border: 0; color: #ffffff; padding: 4px 6px; border-radius: 8px; display: inline-flex; align-items: center; vertical-align: middle; flex: none; }
 .pbtn.on { background: rgba(255,255,255,.14); }
 .ttrow .tin { flex: 1; width: auto; min-width: 0; }
-.subh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subh { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .frow.fsel { grid-template-columns: 26px 44px minmax(0, 1fr); }
 .fchk { width: 20px; height: 20px; accent-color: #ffffff; margin: 0; }
 .bulk { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 2px 4px 8px; flex-wrap: nowrap; }
@@ -294,6 +294,20 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .dchip { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: .75rem; color: var(--ink); background: transparent; overflow-wrap: anywhere; }
 .dchip b { color: var(--muted); font-weight: 600; margin-right: 4px; }
 .wbst:empty { display: none; }
+.rems { display: grid; grid-template-columns: 46px fit-content(56%) fit-content(36%); column-gap: 8px; row-gap: 6px; justify-content: start; align-items: stretch; }
+.rems > li { display: contents; }
+.rems .ev { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 8px; justify-items: start; }
+.ev > span, .ev > span:first-child { max-width: 100%; }
+.ev > span:not(:first-child) { width: fit-content; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
+.rems .ev > span:first-child { width: 46px; justify-self: stretch; }
+.scard .name { overflow-wrap: normal; }
+.scard .name > span:last-child, .topic-title, .ptxt, .subh > .sname { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.scard .name > span:last-child { max-width: 100%; }
+.subh > .sname { max-width: min(100%, 22ch); }
+.topic-title { max-width: 100%; flex: 0 1 auto; overflow-wrap: normal; word-break: normal; }
+.ttrow { flex-wrap: nowrap; }
+.ptxt { overflow-wrap: normal; word-break: normal; }
+.hcd { flex: none; font-size: 1.3125rem; font-weight: 800; color: var(--soon); margin: 0; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -328,7 +342,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   var ICO_DOWN = ico('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>');
   var ICO_SHARE_OLD = ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>');
   var ICO_SHARE = ico('<path d="M21 12l-7-7v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19z"/>');
-  var ICO_QUILL = ico('<path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8L2 22"/><path d="M17.5 15H9"/>', 20);
+  var ICO_QUILL = ico('<path d="M20.5 2.5C14 3 8.5 7.5 6 14.5L4.5 19.5l1 1 5-1.5C17.5 16.5 21.5 10.5 20.5 2.5z"/><path d="M4 21L14 11"/><path d="M9.5 13.5l4 .5M12 8.5l3.5.5"/>', 26);
   var ICO_GEAR = ico('<path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/>', 20);
   var ICO_RECYCLE = ico('<path d="M7 19H4.815a1.83 1.83 0 01-1.57-.881 1.785 1.785 0 01-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 001.556-.89 1.784 1.784 0 000-1.775l-1.226-2.12"/><path d="M14 16l-3 3 3 3"/><path d="M8.293 13.596L7.196 9.5 3.1 10.598"/><path d="M9.344 5.811l1.093-1.892A1.83 1.83 0 0111.985 3a1.784 1.784 0 011.546.888l3.943 6.843"/><path d="M13.378 9.633l4.096 1.098 1.097-4.096"/>');
   var NOTE_ICON = ico('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>');
@@ -578,8 +592,8 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   }
 
   // 3 adjoined boxes: [TP/PJ] [title] [interval / step]
-  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span title="' + (kind === "TP" ? "Topic" : "Project") + '" aria-label="' + (kind === "TP" ? "Topic" : "Project") + '">' + (kind === "TP" ? ICO_QUILL : ICO_GEAR) + '</span><span>' + esc(name) + '</span><span>' + esc(tail) + '</span></div>'; }
-  function remLine(r) { return '<li class="evwrap">' + evRow(r.kind, r.name, r.tail, "soon") + '<span class="cd" data-cd="' + r.due + '">' + clock(r.due - Date.now()) + '</span></li>'; }
+  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span title="' + (kind === "TP" ? "Topic" : "Project") + '" aria-label="' + (kind === "TP" ? "Topic" : "Project") + '">' + (kind === "TP" ? ICO_QUILL : ICO_GEAR) + '</span><span title="' + esc(name) + '">' + esc(name) + '</span><span title="' + esc(tail) + '">' + esc(tail) + '</span></div>'; }
+  function remLine(r) { return '<li>' + evRow(r.kind, r.name, r.tail, "soon") + '</li>'; }
   function renderCal() {
     var el = document.getElementById("cal"); if (!el) return;
     var map = dueByDay(), codes = {};
@@ -597,6 +611,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     el.innerHTML = '<div class="calhead"><h2 class="ttl">' + first.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) + '</h2>' +
       '<button class="calbtn" data-calnav="today">Today</button><button class="calbtn" data-calnav="-1" aria-label="Previous month">‹</button><button class="calbtn" data-calnav="1" aria-label="Next month">›</button></div>' +
       '<div class="calwd">' + wd + '</div><div class="calgrid">' + cells + '</div>';
+  }
+  function fixDlg(fn) {
+    confirmDlg("Have you finished fixing / catching up on this?", "Yes, I fixed it", fn);
+    var y = document.getElementById("cfmYes"); if (y) y.className = "btn";
   }
   function confirmDlg(msg, label, fn) {
     var old = document.getElementById("cfm"); if (old) old.remove();
@@ -626,10 +644,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var cards = displaySubjects().map(function (x) {
       var yellow = !!x.rank;
       var list = x.rems.slice().slice();   // soonest deadline first
-      return '<div class="scard ' + (yellow ? "tint-soon ypv" : "") + '" role="button" tabindex="0" data-cid="' + esc(x.s.id) + '" data-topics="' + esc(x.s.id) + '"><div class="hrow" style="flex-wrap:nowrap"><div class="name" style="flex:1;min-width:0"><span class="code">' + x.code + '</span><span>' + esc(x.s.name) + '</span></div></div>' +
+      return '<div class="scard ' + (yellow ? "tint-soon ypv" : "") + '" role="button" tabindex="0" data-cid="' + esc(x.s.id) + '" data-topics="' + esc(x.s.id) + '"><div class="hrow" style="flex-wrap:nowrap"><div class="name" style="flex:1;min-width:0"><span class="code">' + x.code + '</span><span title="' + esc(x.s.name) + '">' + esc(x.s.name) + '</span></div>' + (list.length ? '<span class="cd hcd" data-cd="' + list[0].due + '">' + clock(list[0].due - Date.now()) + '</span>' : '') + '</div>' +
         (list.length ? '<ul class="rems">' + list.map(remLine).join("") + '</ul>' : '') + '</div>';
     }).join("");
-    return '<header><span class="wm">' + FN + '_v' + pad2(getVer()) + '</span><h1>Subjects</h1><div class="hrow"><button class="btn ghost small" data-export="1">Export</button>' +
+    return '<header><span class="wm">' + FN + '_v' + pad2(getVer()) + '</span><h1>OLD BOOK</h1><div class="hrow"><button class="btn ghost small" data-export="1">Export</button>' +
       '<label class="btn ghost small filebtn" for="importFile">Import</label>' +
       '<input type="file" id="importFile" accept=".json,application/json" hidden></div></header>' +
       renderNotes() +
@@ -655,12 +673,8 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var c = view.confirm === "s:" + s.id;
     return '<header class="subbar"><button class="back" data-home="1">← Subjects</button><span class="sp"></span>' +
       '<button class="btn ghost small ibtn b-del" data-askdels="' + esc(s.id) + '" aria-label="Delete subject" title="Delete subject">' + ICO_TRASH + '</button></header>' +
-      '<h1 class="subh"><span class="code">' + codeOf(s.id) + '</span><span style="min-width:0;overflow-wrap:anywhere">' + esc(s.name) + '</span><button class="pbtn" data-askren="s:' + esc(s.id) + '" aria-label="Rename subject" title="Rename">' + PENCIL_ICON + '</button></h1>' +
+      '<h1 class="subh"><span class="code">' + codeOf(s.id) + '</span><span class="sname" title="' + esc(s.name) + '">' + esc(s.name) + '</span><button class="pbtn" data-askren="s:' + esc(s.id) + '" aria-label="Rename subject" title="Rename">' + PENCIL_ICON + '</button></h1>' +
       (view.rename === "s:" + s.id ? renForm("s:" + s.id, s.name, 80) : '') +
-      (c ? '<div class="note warn">Type <b>confirm</b> to delete this subject and everything in it.</div>' +
-           '<div class="addrow"><input type="text" id="delConfirm" placeholder="confirm" autocomplete="off" aria-label="Type confirm">' +
-           '<button class="btn danger" id="delGo" data-dels="' + esc(s.id) + '" disabled>Delete</button>' +
-           '<button class="btn ghost" data-cancel="1">Cancel</button></div>' : '') +
       (view.msg ? '<div class="note' + (view.msg.warn ? " warn" : "") + '">' + esc(view.msg.text) + '</div>' : '') +
       '<div class="tabs"><button class="tab' + (view.tab === "topics" ? " on" : "") + '" data-topics="' + esc(s.id) + '">Topic</button>' +
       '<button class="tab' + (view.tab === "projects" ? " on" : "") + '" data-projects="' + esc(s.id) + '">Project</button>' +
@@ -682,7 +696,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var topics = sorted.map(function (t) {
       var steps = INTERVALS.map(function (iv) {
         var w = roundWin(t, iv), done = !!t.checks[iv.key], st = roundState(w, now), past = st === "late";
-        var onTime = done && +t.checks[iv.key] < w.end, locked = onTime && past;   // ticked in time and midnight has passed: green for good
+        var onTime = done && +t.checks[iv.key] < w.end, locked = onTime;   // ticked in time and midnight has passed: green for good
         var cls = (done ? (onTime ? "done" : "latedone") : past ? "missed" : st) + (locked ? " locked" : "");
         var when = past || done ? "" : st === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : fmt(w.start);
         return '<label class="step ' + cls + '"><input type="checkbox" data-check="' + esc(t.id) + '|' + iv.key + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + '>' +
@@ -690,7 +704,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       }).join("");
       var key = "t:" + t.id, ed = !!view.edit[key], id = esc(t.id);
       var pen = '<button class="pbtn' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode" title="Edit">' + (ed ? CHECK_ICON : PENCIL_ICON) + '</button>';
-      var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ttitle="' + id + '" value="' + esc(t.title) + '" maxlength="120" aria-label="Topic name">' : '<div class="topic-title">' + esc(t.title) + '</div>') + pen + '</div>';
+      var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ttitle="' + id + '" value="' + esc(t.title) + '" maxlength="120" aria-label="Topic name">' : '<div class="topic-title" title="' + esc(t.title) + '">' + esc(t.title) + '</div>') + pen + '</div>';
       var dateEl = ed ? '<input type="date" class="dateIn" data-tdate="' + id + '" value="' + ymd(t.at) + '" aria-label="Study date">' : dateHov(key, fmtY(t.at), INTERVALS.map(function (iv) { return '<span class="dchip"><b>' + iv.label + '</b>' + fmt(roundWin(t, iv).start) + '</span>'; }).join(""));
       return '<div class="topic"><div class="topic-head"><div class="tmain">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
         '<span class="row tbtns"><button class="btn ghost small ibtn b-edit" data-files="' + id + '" aria-label="Files" title="Files">' + BOX_ICON + '</button>' +
@@ -712,9 +726,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       function row(st, tgl) {
         var cls = stepState(st, now), id = pid + '|' + esc(st.id), w = dayWin(st.due);
         var cd = cls === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "";
-        if (!ed) return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done"><span class="ptxt">' + esc(st.title) + '</span><span class="pdate">' + fmtY(st.due) + '</span><span class="pst">' + cd + '</span>' +
+        if (!ed) return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (cls === "done" ? " disabled" : "") + ' aria-label="Done"><span class="ptxt" title="' + esc(st.title) + '">' + esc(st.title) + '</span><span class="pdate">' + fmtY(st.due) + '</span><span class="pst">' + cd + '</span>' +
           (tgl ? '<button class="btn ghost small ibtn b-edit" data-tog="' + key + '" aria-label="Show all steps" title="Show / hide steps">▾</button>' : '') + '</div>';
-        return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + ' aria-label="Done">' +
+        return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (cls === "done" ? " disabled" : "") + ' aria-label="Done">' +
           '<input type="text" class="ptitle" data-ptitle="' + id + '" value="' + esc(st.title) + '" maxlength="120" aria-label="Step name">' +
           '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + cd + '</span>' +
           '<button class="btn ghost small ibtn b-del" data-delstep="' + id + '" aria-label="Delete step" title="Delete">' + ICO_TRASH + '</button></div>';
@@ -724,7 +738,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       else if (!steps.length) body = '';
       else body = '<div class="plist">' + row(steps[0], steps.length > 1) + (steps.length > 1 ? '<div class="plist" data-body="' + key + '"' + (open ? '' : ' hidden') + '>' + steps.slice(1).map(function (x) { return row(x, false); }).join("") + '</div>' : '') + '</div>';
       var pen = '<button class="pbtn' + (ed ? " on" : "") + '" data-edit="' + key + '" aria-label="Edit mode" title="Edit">' + (ed ? CHECK_ICON : PENCIL_ICON) + '</button>';
-      var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ptitleh="' + pid + '" value="' + esc(pj.title) + '" maxlength="120" aria-label="Project title">' : '<div class="topic-title">' + esc(pj.title) + '</div>') + pen + '</div>';
+      var titleBlock = '<div class="ttrow">' + (ed ? '<input type="text" class="tin" data-ptitleh="' + pid + '" value="' + esc(pj.title) + '" maxlength="120" aria-label="Project title">' : '<div class="topic-title" title="' + esc(pj.title) + '">' + esc(pj.title) + '</div>') + pen + '</div>';
       var dateEl = ed ? '<input type="date" class="dateIn" data-pstart="' + pid + '" value="' + ymd(pj.at) + '" aria-label="Start date">' : dateHov(key, fmtY(pj.at), steps.slice(0, 8).map(function (x) { return '<span class="dchip"><b>' + fmt(x.due) + '</b>' + esc(x.title) + '</span>'; }).join("") + (steps.length > 8 ? '<span class="dchip">…</span>' : ''));
       return '<div class="topic"><div class="topic-head"><div class="tmain">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
         '<span class="row tbtns"><button class="btn ghost small ibtn b-edit" data-files="' + pid + '" aria-label="Files" title="Files">' + BOX_ICON + '</button>' +
@@ -1641,7 +1655,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     }
     else if (d.home) { view.subjectId = null; view.confirm = null; view.viewer = null; }
     else if (d.askdelt) { var tid0 = d.askdelt; confirmDlg("Delete this topic and its files?", "Delete", function () { var s0 = subj(view.subjectId); if (!s0) return; s0.topics = s0.topics.filter(function (t) { return t.id !== tid0; }); persist(); delTopicFiles(s0.id, tid0).then(render); }); return; }
-    else if (d.askdels) view.confirm = "s:" + d.askdels;
+    else if (d.askdels) { var sid0 = d.askdels; confirmDlg("Delete this subject and everything in it?", "Delete", function () { state.subjects = state.subjects.filter(function (x) { return x.id !== sid0; }); view.subjectId = null; view.confirm = null; persist(); imgDelSubject(sid0); render(); }); return; }
     else if (d.askdelimg) { var dl0 = targets(d.askdelimg); confirmDlg(dl0.length > 1 ? "Delete selected files?" : "Delete this file?", "Delete", function () { view.fsel = {}; Promise.all(dl0.map(function (i) { return imgDel(i).catch(function () {}); })).then(render); }); return; }
     else if (d.cancel) view.confirm = null;
     else if (d.openf) { targets(d.openf).forEach(openFile); return; }
@@ -1704,7 +1718,11 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var pk = t.getAttribute && (t.getAttribute("data-pstep") || t.getAttribute("data-ptitle") || t.getAttribute("data-pdue"));
     if (pk) {
       var fs = findStep(pk); if (!fs || !fs.st) return;
-      if (t.hasAttribute("data-pstep")) { fs.st.done = !!t.checked; fs.st.doneAt = t.checked ? Date.now() : 0; }
+      if (t.hasAttribute("data-pstep")) {
+        if (t.checked && !fs.st.done && stepState(fs.st, Date.now()) === "late") { t.checked = false; fixDlg(function () { fs.st.done = true; fs.st.doneAt = Date.now(); persist(); render(); }); return; }
+        if (fs.st.done && stepState(fs.st, Date.now()) === "done") { t.checked = true; return; }
+        fs.st.done = !!t.checked; fs.st.doneAt = t.checked ? Date.now() : 0;
+      }
       else if (t.hasAttribute("data-ptitle")) { var nv = t.value.trim(); if (nv) fs.st.title = nv.slice(0, 120); }
       else if (t.value) fs.st.due = stampFor(t.value);
       persist(); render(); return;
@@ -1720,6 +1738,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (!c) return;
     var p = c.split("|"), s = subj(view.subjectId); if (!s) return;
     var tp = s.topics.filter(function (x) { return x.id === p[0]; })[0]; if (!tp) return;
+    var iv0 = INTERVALS.filter(function (x) { return x.key === p[1]; })[0], w0 = roundWin(tp, iv0);
+    if (t.checked && roundState(w0, Date.now()) === "late") { t.checked = false; fixDlg(function () { tp.checks[p[1]] = Date.now(); persist(); render(); }); return; }
+    if (!t.checked && tp.checks[p[1]] && +tp.checks[p[1]] < w0.end) { t.checked = true; return; }   // green = locked
     if (t.checked) tp.checks[p[1]] = Date.now(); else delete tp.checks[p[1]];
     persist(); render();
   });
@@ -1782,6 +1803,17 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var o = document.body.classList.toggle("calopen"); this.textContent = o ? "‹" : "›";
   });
   document.getElementById("calBack").addEventListener("click", function () { document.body.classList.remove("calopen"); document.getElementById("calToggle").textContent = "›"; });
+  var edgeT = 0, closeT = 0;
+  function calSet(o) { document.body.classList.toggle("calopen", o); document.getElementById("calToggle").textContent = o ? "‹" : "›"; }
+  document.addEventListener("mousemove", function (e) {
+    var open = document.body.classList.contains("calopen"), edge = e.clientX <= 12, inside = edge || !!(e.target.closest && e.target.closest("#cal,#calToggle"));
+    if (!open) { if (edge) { if (!edgeT) edgeT = setTimeout(function () { edgeT = 0; calSet(true); }, 500); } else { clearTimeout(edgeT); edgeT = 0; } return; }
+    if (inside) { clearTimeout(closeT); closeT = 0; } else if (!closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 2500);
+  });
+  document.documentElement.addEventListener("mouseleave", function () {
+    clearTimeout(edgeT); edgeT = 0;
+    if (document.body.classList.contains("calopen") && !closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 2500);
+  });
   var lastDay = dkey(Date.now());
   setInterval(function () {
     var nodes = document.querySelectorAll("[data-cd]"), expired = false, now = Date.now();
