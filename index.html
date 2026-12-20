@@ -286,7 +286,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 }
 .ev > span:first-child { display: flex; align-items: center; justify-content: center; padding: 6px 0; }
 .ev > span:first-child svg { display: block; }
-.btn.on-sum { background: rgba(120,200,150,.07); border-color: rgba(120,200,150,.28); color: #d3e6d9; }
+.btn.on-sum { background: rgba(120,200,150,.0875); border-color: rgba(120,200,150,.35); color: #c6ecd5; }
 .dwrap { display: block; }
 .dtxt { cursor: default; }
 .dpop { overflow: hidden; max-height: 0; opacity: 0; margin-top: 0; display: flex; flex-wrap: wrap; gap: 6px; transition: max-height .3s ease, opacity .3s ease, margin-top .3s ease; }
@@ -294,20 +294,16 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .dchip { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: .75rem; color: var(--ink); background: transparent; overflow-wrap: anywhere; }
 .dchip b { color: var(--muted); font-weight: 600; margin-right: 4px; }
 .wbst:empty { display: none; }
-.rems { display: grid; grid-template-columns: 46px fit-content(56%) fit-content(36%); column-gap: 8px; row-gap: 6px; justify-content: start; align-items: stretch; }
-.rems > li { display: contents; }
-.rems .ev { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 8px; justify-items: start; }
-.ev > span, .ev > span:first-child { max-width: 100%; }
-.ev > span:not(:first-child) { width: fit-content; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
+.rems { display: flex; flex-direction: column; gap: 6px; }
+.rems > li { display: block; }
+.rems .ev { justify-items: start; }
+.rems .ev > span:not(:first-child) { width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
 .rems .ev > span:first-child { width: 46px; justify-self: stretch; }
-.scard .name { overflow-wrap: normal; }
-.scard .name > span:last-child, .topic-title, .ptxt, .subh > .sname { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
-.scard .name > span:last-child { max-width: 100%; }
-.subh > .sname { max-width: min(100%, 22ch); }
-.topic-title { max-width: 100%; flex: 0 1 auto; overflow-wrap: normal; word-break: normal; }
-.ttrow { flex-wrap: nowrap; }
-.ptxt { overflow-wrap: normal; word-break: normal; }
+.ev > span:not(:first-child) { overflow: hidden; text-overflow: ellipsis; }
+#addSubject { margin-bottom: 16px; }
 .hcd { flex: none; font-size: 1.3125rem; font-weight: 800; color: var(--soon); margin: 0; font-variant-numeric: tabular-nums; }
+.daypop { position: fixed; z-index: 90; width: min(380px, calc(100vw - 16px)); }
+.daypop .dlgbox { width: 100%; max-height: 70vh; box-shadow: 0 14px 40px rgba(0,0,0,.7); }
 </style>
 </head>
 <body>
@@ -342,8 +338,8 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   var ICO_DOWN = ico('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>');
   var ICO_SHARE_OLD = ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>');
   var ICO_SHARE = ico('<path d="M21 12l-7-7v4C7 10 4 15 3 20c2.5-3.5 6-5.1 11-5.1V19z"/>');
-  var ICO_QUILL = ico('<path d="M20.5 2.5C14 3 8.5 7.5 6 14.5L4.5 19.5l1 1 5-1.5C17.5 16.5 21.5 10.5 20.5 2.5z"/><path d="M4 21L14 11"/><path d="M9.5 13.5l4 .5M12 8.5l3.5.5"/>', 26);
-  var ICO_GEAR = ico('<path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/>', 20);
+  var ICO_BOOK = ico('<path d="M4 19.5v-15A2.5 2.5 0 016.5 2H20v20H6.5a2.5 2.5 0 010-5H20"/>', 20);
+  var ICO_PENCIL = ico('<path d="M17 3a2.85 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5z"/><path d="M15 5l4 4"/>', 20);
   var ICO_RECYCLE = ico('<path d="M7 19H4.815a1.83 1.83 0 01-1.57-.881 1.785 1.785 0 01-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 001.556-.89 1.784 1.784 0 000-1.775l-1.226-2.12"/><path d="M14 16l-3 3 3 3"/><path d="M8.293 13.596L7.196 9.5 3.1 10.598"/><path d="M9.344 5.811l1.093-1.892A1.83 1.83 0 0111.985 3a1.784 1.784 0 011.546.888l3.943 6.843"/><path d="M13.378 9.633l4.096 1.098 1.097-4.096"/>');
   var NOTE_ICON = ico('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>');
   var LS_KEY = "review-tracker-v1";
@@ -592,7 +588,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   }
 
   // 3 adjoined boxes: [TP/PJ] [title] [interval / step]
-  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span title="' + (kind === "TP" ? "Topic" : "Project") + '" aria-label="' + (kind === "TP" ? "Topic" : "Project") + '">' + (kind === "TP" ? ICO_QUILL : ICO_GEAR) + '</span><span title="' + esc(name) + '">' + esc(name) + '</span><span title="' + esc(tail) + '">' + esc(tail) + '</span></div>'; }
+  function evRow(kind, name, tail, cls) { return '<div class="ev ' + (cls || "") + '"><span title="' + (kind === "TP" ? "Topic" : "Project") + '" aria-label="' + (kind === "TP" ? "Topic" : "Project") + '">' + (kind === "TP" ? ICO_BOOK : ICO_PENCIL) + '</span><span title="' + esc(name) + '">' + esc(name) + '</span><span title="' + esc(tail) + '">' + esc(tail) + '</span></div>'; }
   function remLine(r) { return '<li>' + evRow(r.kind, r.name, r.tail, "soon") + '</li>'; }
   function renderCal() {
     var el = document.getElementById("cal"); if (!el) return;
@@ -626,7 +622,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     c.addEventListener("click", function (e) { if (e.target === c) c.remove(); });
     document.getElementById("cfmNo").focus();
   }
-  function showDay(k) {
+  function showDay(k, anchor) {
     var old = document.getElementById("daydlg"); if (old) old.remove();
     cal.day = k; if (!k) return;
     var p = k.split("-"), date = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -636,9 +632,12 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       return '<div class="dsub"><button class="dsh" data-gosub="' + esc(g.s.id) + '"><span class="code">' + codeOf(g.s.id) + '</span><span>' + esc(g.s.name) + '</span></button>' +
         g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return evRow(x.kind, x.name, x.tail, x.st); }).join("") + '</div>';
     }).join("");
-    document.body.insertAdjacentHTML("beforeend", '<div class="dlg" id="daydlg" data-dayclose="bg"><div class="dlgbox" role="dialog" aria-modal="true"><div class="calhead"><h2 class="ttl">' +
+    document.body.insertAdjacentHTML("beforeend", '<div class="daypop" id="daydlg"><div class="dlgbox" role="dialog"><div class="calhead"><h2 class="ttl">' +
       date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</h2><button class="calbtn" data-dayclose="x" aria-label="Close">✕</button></div>' +
       (body || '<div class="empty">Nothing scheduled</div>') + '</div></div>');
+    var pop = document.getElementById("daydlg"), r = anchor ? anchor.getBoundingClientRect() : { left: 20, right: 20, top: 20 }, pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var x = r.right + 8; if (x + pw > innerWidth - 8) x = Math.max(8, r.left - pw - 8);
+    pop.style.left = x + "px"; pop.style.top = Math.max(8, Math.min(r.top, innerHeight - ph - 8)) + "px";
   }
   function renderHome() {
     var cards = displaySubjects().map(function (x) {
@@ -696,7 +695,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var topics = sorted.map(function (t) {
       var steps = INTERVALS.map(function (iv) {
         var w = roundWin(t, iv), done = !!t.checks[iv.key], st = roundState(w, now), past = st === "late";
-        var onTime = done && +t.checks[iv.key] < w.end, locked = onTime;   // ticked in time and midnight has passed: green for good
+        var onTime = done && +t.checks[iv.key] < w.end, locked = done;   // ticked in time and midnight has passed: green for good
         var cls = (done ? (onTime ? "done" : "latedone") : past ? "missed" : st) + (locked ? " locked" : "");
         var when = past || done ? "" : st === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : fmt(w.start);
         return '<label class="step ' + cls + '"><input type="checkbox" data-check="' + esc(t.id) + '|' + iv.key + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + '>' +
@@ -726,9 +725,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       function row(st, tgl) {
         var cls = stepState(st, now), id = pid + '|' + esc(st.id), w = dayWin(st.due);
         var cd = cls === "soon" ? '<span class="cd" style="margin:0" data-cd="' + w.end + '">' + clock(w.end - now) + '</span>' : "";
-        if (!ed) return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (cls === "done" ? " disabled" : "") + ' aria-label="Done"><span class="ptxt" title="' + esc(st.title) + '">' + esc(st.title) + '</span><span class="pdate">' + fmtY(st.due) + '</span><span class="pst">' + cd + '</span>' +
+        if (!ed) return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (st.done ? " disabled" : "") + ' aria-label="Done"><span class="ptxt" title="' + esc(st.title) + '">' + esc(st.title) + '</span><span class="pdate">' + fmtY(st.due) + '</span><span class="pst">' + cd + '</span>' +
           (tgl ? '<button class="btn ghost small ibtn b-edit" data-tog="' + key + '" aria-label="Show all steps" title="Show / hide steps">▾</button>' : '') + '</div>';
-        return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (cls === "done" ? " disabled" : "") + ' aria-label="Done">' +
+        return '<div class="prow ' + cls + '"><input type="checkbox" data-pstep="' + id + '"' + (st.done ? " checked" : "") + (st.done ? " disabled" : "") + ' aria-label="Done">' +
           '<input type="text" class="ptitle" data-ptitle="' + id + '" value="' + esc(st.title) + '" maxlength="120" aria-label="Step name">' +
           '<input type="date" class="pdue" data-pdue="' + id + '" value="' + ymd(st.due) + '" aria-label="Deadline"><span class="pst">' + cd + '</span>' +
           '<button class="btn ghost small ibtn b-del" data-delstep="' + id + '" aria-label="Delete step" title="Delete">' + ICO_TRASH + '</button></div>';
@@ -1720,7 +1719,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var fs = findStep(pk); if (!fs || !fs.st) return;
       if (t.hasAttribute("data-pstep")) {
         if (t.checked && !fs.st.done && stepState(fs.st, Date.now()) === "late") { t.checked = false; fixDlg(function () { fs.st.done = true; fs.st.doneAt = Date.now(); persist(); render(); }); return; }
-        if (fs.st.done && stepState(fs.st, Date.now()) === "done") { t.checked = true; return; }
+        if (fs.st.done) { t.checked = true; return; }   // green and orange are permanent
         fs.st.done = !!t.checked; fs.st.doneAt = t.checked ? Date.now() : 0;
       }
       else if (t.hasAttribute("data-ptitle")) { var nv = t.value.trim(); if (nv) fs.st.title = nv.slice(0, 120); }
@@ -1740,7 +1739,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var tp = s.topics.filter(function (x) { return x.id === p[0]; })[0]; if (!tp) return;
     var iv0 = INTERVALS.filter(function (x) { return x.key === p[1]; })[0], w0 = roundWin(tp, iv0);
     if (t.checked && roundState(w0, Date.now()) === "late") { t.checked = false; fixDlg(function () { tp.checks[p[1]] = Date.now(); persist(); render(); }); return; }
-    if (!t.checked && tp.checks[p[1]] && +tp.checks[p[1]] < w0.end) { t.checked = true; return; }   // green = locked
+    if (!t.checked && tp.checks[p[1]]) { t.checked = true; return; }   // green and orange are permanent
     if (t.checked) tp.checks[p[1]] = Date.now(); else delete tp.checks[p[1]];
     persist(); render();
   });
@@ -1795,24 +1794,45 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       if (d.calnav === "today") { var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); }
       else { var m = cal.m + (+d.calnav); cal.y += Math.floor(m / 12); cal.m = (m % 12 + 12) % 12; }
       renderCal();
-    } else if (d.day) showDay(d.day);
-    else if (d.dayclose) { if (d.dayclose === "bg" && e.target !== el) return; showDay(null); }
+    } else if (d.dayclose) { showDay(null); armPanelClose(); }
     else if (d.gosub) { showDay(null); view.subjectId = d.gosub; view.tab = "topics"; view.confirm = null; view.viewer = null; view.msg = null; render(); }
   });
   document.getElementById("calToggle").addEventListener("click", function () {
     var o = document.body.classList.toggle("calopen"); this.textContent = o ? "‹" : "›";
   });
   document.getElementById("calBack").addEventListener("click", function () { document.body.classList.remove("calopen"); document.getElementById("calToggle").textContent = "›"; });
-  var edgeT = 0, closeT = 0;
+  var closeT = 0, dOpenT = 0, dCloseT = 0, mIn = false, dayHot = null;
   function calSet(o) { document.body.classList.toggle("calopen", o); document.getElementById("calToggle").textContent = o ? "‹" : "›"; }
+  function armPanelClose() {   // 1 s after the pointer is in empty space; never while a day popup is open
+    clearTimeout(closeT); closeT = 0;
+    if (!document.body.classList.contains("calopen") || mIn || cal.day) return;
+    closeT = setTimeout(function () { closeT = 0; if (!cal.day && !mIn) calSet(false); }, 1000);
+  }
   document.addEventListener("mousemove", function (e) {
-    var open = document.body.classList.contains("calopen"), edge = e.clientX <= 12, inside = edge || !!(e.target.closest && e.target.closest("#cal,#calToggle"));
-    if (!open) { if (edge) { if (!edgeT) edgeT = setTimeout(function () { edgeT = 0; calSet(true); }, 500); } else { clearTimeout(edgeT); edgeT = 0; } return; }
-    if (inside) { clearTimeout(closeT); closeT = 0; } else if (!closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 2500);
+    var open = document.body.classList.contains("calopen"), edge = e.clientX <= 12;
+    mIn = edge || !!(e.target.closest && e.target.closest("#cal,#calToggle,#daydlg"));
+    if (!open) { if (edge) calSet(true); return; }
+    if (mIn || cal.day) { clearTimeout(closeT); closeT = 0; } else if (!closeT) armPanelClose();
   });
-  document.documentElement.addEventListener("mouseleave", function () {
-    clearTimeout(edgeT); edgeT = 0;
-    if (document.body.classList.contains("calopen") && !closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 2500);
+  document.documentElement.addEventListener("mouseleave", function () { mIn = false; armPanelClose(); });
+  // day-details popup: hover a date 0.5 s to open; 0.75 s after leaving both the date and the popup it closes
+  function dayShut() { dCloseT = 0; if (dayHot) return; showDay(null); armPanelClose(); }
+  document.addEventListener("mouseover", function (e) {
+    var c = e.target.closest && e.target.closest(".cday[data-day]"), pp = e.target.closest && e.target.closest("#daydlg");
+    if (pp) { dayHot = "pop"; clearTimeout(dCloseT); dCloseT = 0; return; }
+    if (!c) return;
+    if (e.relatedTarget && c.contains(e.relatedTarget)) return;
+    var k = c.getAttribute("data-day"); dayHot = k; clearTimeout(dCloseT); dCloseT = 0; clearTimeout(dOpenT);
+    if (cal.day !== k) dOpenT = setTimeout(function () { dOpenT = 0; if (dayHot === k) showDay(k, c); }, 500);
+  });
+  document.addEventListener("mouseout", function (e) {
+    var c = e.target.closest && e.target.closest(".cday[data-day]"), pp = e.target.closest && e.target.closest("#daydlg");
+    var to = e.relatedTarget;
+    if (pp) { if (to && pp.contains(to)) return; if (to && to.closest && to.closest(".cday[data-day]") && to.closest(".cday[data-day]").getAttribute("data-day") === cal.day) return; }
+    else if (c) { if (to && c.contains(to)) return; if (to && to.closest && to.closest("#daydlg")) return; }
+    else return;
+    dayHot = null; clearTimeout(dOpenT); dOpenT = 0;
+    if (cal.day) { clearTimeout(dCloseT); dCloseT = setTimeout(dayShut, 750); }
   });
   var lastDay = dkey(Date.now());
   setInterval(function () {
@@ -1824,6 +1844,16 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 
   // ---------- boot ----------
   state = lsRead();
+  // one-time restore: every item that is already checked becomes on-time (green) and stays locked
+  (function () {
+    var K = "review-mig19", done = false; try { done = localStorage.getItem(K) === "1"; } catch (e) {}
+    if (done) return;
+    state.subjects.forEach(function (s) {
+      (s.topics || []).forEach(function (t) { INTERVALS.forEach(function (iv) { if (t.checks && t.checks[iv.key]) { var w = roundWin(t, iv); t.checks[iv.key] = Math.min(+t.checks[iv.key] || 1, w.end - 1); } }); });
+      (s.projects || []).forEach(function (pj) { (pj.steps || []).forEach(function (st) { if (st.done) { var w = dayWin(st.due); st.doneAt = Math.min(+st.doneAt || w.end - 1, w.end - 1); } }); });
+    });
+    persist(); try { localStorage.setItem(K, "1"); } catch (e) {}
+  })();
   render();
   openDb().then(function (db) { idb = db; if (view.subjectId) render(); });
 })();
