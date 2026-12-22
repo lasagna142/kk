@@ -1564,10 +1564,10 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   app.addEventListener("click", function (e) {
     var el = e.target.closest(SEL);
     if (!el) return;
-    var d = el.dataset, keepMsg = d.export || d.doimport || d.cancelimport;
-    if (!keepMsg) { view.msg = null; view.pending = null; }
+    var d = el.dataset;
+    view.msg = null; view.pending = null;
     if (!d.askren && !d.ren && !d.editdate) { view.rename = null; view.editDate = null; }
-    else if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
+    if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
     else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
     else if (d.nexp) { exportNoteRow(view.subjectId, d.nexp); return; }
     else if (d.files) {
