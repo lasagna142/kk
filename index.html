@@ -19,7 +19,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; }
 .shell { display: block; }
-.calpane { position: fixed; z-index: 44; left: 0; top: 0; bottom: 0; width: min(780px, 96vw); background: var(--bg); border-right: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; transform: translateX(-100%); transition: transform .25s ease; visibility: hidden; }
+.calpane { position: fixed; z-index: 44; left: 0; top: 0; bottom: 0; width: min(780px, 96vw); background: var(--bg); border-right: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; transform: translateX(-100%); visibility: hidden; }
 body.calopen .calpane { transform: none; visibility: visible; }
 #calBack { position: fixed; inset: 0; z-index: 43; background: rgba(0,0,0,.6); display: none; }
 body.calopen #calBack { display: block; }
@@ -308,6 +308,8 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .ttrow { flex-wrap: nowrap; }
 .ptxt { overflow-wrap: normal; word-break: normal; }
 .hcd { flex: none; font-size: 1.3125rem; font-weight: 800; color: var(--soon); margin: 0; font-variant-numeric: tabular-nums; }
+.daypop { position: fixed; z-index: 70; width: min(340px, 92vw); max-height: 70vh; overflow: auto; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.daypop h2 { font-size: 1rem; }
 </style>
 </head>
 <body>
@@ -380,7 +382,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   // ---------- text storage ----------
   function normalize(o) { return o && Array.isArray(o.subjects) ? o : { subjects: [] }; }
   function lsRead() { try { return normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { return { subjects: [] }; } }
-  function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { view.msg = { text: "Could not save (browser storage full or blocked). Try Export.", warn: true }; } }
+  function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { view.msg = { text: "Could not save (browser storage full or blocked). Try Sync.", warn: true }; } }
 
   // ---------- image storage (IndexedDB) ----------
   var idb = null, STORE = "imgs";
@@ -512,56 +514,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     }
     return out;
   }
-  var VKEY = "review-ver2", FN = "ทบทวนวิชา";
-  // VER = the number the next export will carry. Importing file N sets VER = N + 1.
-  function getVer() {
-    try {
-      var v = parseInt(localStorage.getItem(VKEY), 10); if (v > 0) return v;
-      var old = parseInt(localStorage.getItem("review-version"), 10); return old > 0 ? old + 1 : 1;
-    } catch (e) { return 1; }
-  }
-  function setVer(v) { try { localStorage.setItem(VKEY, String(v)); } catch (e) {} }
-  function exportFile() {
-    var work = idb ? imgAll().catch(function () { return []; }) : Promise.resolve([]);
-    return work.then(function (recs) {
-      return Promise.all(recs.map(function (r) {
-        return blobToDataUrl(r.blob).then(function (d) { return { id: r.id, subjectId: r.subjectId, topicId: r.topicId || null, name: r.name, at: r.at, data: d }; });
-      }));
-    }).then(function (images) {
-      var next = getVer();
-      var payload = { app: "review-tracker", version: 2, backupVersion: next, exportedAt: new Date().toISOString(), subjects: state.subjects, images: images };
-      var blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "backup " + FN + " " + pad2(next) + ".json";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      view.msg = { text: "Backup " + pad2(next) + " downloaded (" + state.subjects.length + " subjects, " + countTopics(state) + " topics, " + images.length + " files)", warn: false };
-    }).catch(function () { view.msg = { text: "Export failed. Try again.", warn: true }; }).then(render);
-  }
-  function readImport(file) {
-    var r = new FileReader();
-    r.onload = function () {
-      var raw = null, parsed = null;
-      try { raw = JSON.parse(r.result); parsed = cleanState(raw); } catch (e) {}
-      if (!parsed) { view.pending = null; view.msg = { text: "Not a valid backup file", warn: true }; }
-      else {
-        var ids = {}; parsed.subjects.forEach(function (s) { ids[s.id] = true; });
-        var images = Array.isArray(raw.images) ? raw.images.filter(function (x) { return x && typeof x.data === "string" && x.data.indexOf("data:") === 0 && ids[x.subjectId]; }) : null;
-        var iv = parseInt(raw.backupVersion, 10);
-        if (!(iv >= 0)) { var m = /(\d+)\s*\.json$/i.exec(file.name || ""); iv = m ? parseInt(m[1], 10) : 0; }
-        view.pending = { state: parsed, images: images, ver: iv };
-        view.msg = null;
-        if (iv >= getVer()) { applyImport(); return; }   // not older than the current version: replace right away
-      }
-      render();
-    };
-    r.onerror = function () { view.msg = { text: "Could not open file", warn: true }; render(); };
-    r.readAsText(file);
-  }
   function applyImport() {
     var p = view.pending; view.pending = null;
-    state = p.state; persist(); setVer((p.ver || 0) + 1);
+    state = p.state; persist();
     var work = Promise.resolve();
     if (p.images && idb) {
       work = imgClear().then(function () {
@@ -626,9 +581,9 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     c.addEventListener("click", function (e) { if (e.target === c) c.remove(); });
     document.getElementById("cfmNo").focus();
   }
-  function showDay(k) {
+  function showDay(k, anchor) {
     var old = document.getElementById("daydlg"); if (old) old.remove();
-    cal.day = k; if (!k) return;
+    cal.day = k; if (!k || !anchor) return;
     var p = k.split("-"), date = new Date(+p[0], +p[1] - 1, +p[2]);
     var items = (dueByDay()[k] || []).filter(function (x) { return x.st !== "late" || x.pj; }), by = {};
     items.forEach(function (x) { (by[x.s.id] = by[x.s.id] || { s: x.s, list: [] }).list.push(x); });
@@ -636,9 +591,12 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       return '<div class="dsub"><button class="dsh" data-gosub="' + esc(g.s.id) + '"><span class="code">' + codeOf(g.s.id) + '</span><span>' + esc(g.s.name) + '</span></button>' +
         g.list.sort(function (a, b) { return a.due - b.due; }).map(function (x) { return evRow(x.kind, x.name, x.tail, x.st); }).join("") + '</div>';
     }).join("");
-    document.body.insertAdjacentHTML("beforeend", '<div class="dlg" id="daydlg" data-dayclose="bg"><div class="dlgbox" role="dialog" aria-modal="true"><div class="calhead"><h2 class="ttl">' +
-      date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</h2><button class="calbtn" data-dayclose="x" aria-label="Close">✕</button></div>' +
-      (body || '<div class="empty">Nothing scheduled</div>') + '</div></div>');
+    if (!body) return;
+    document.body.insertAdjacentHTML("beforeend", '<div class="dlgbox daypop" id="daydlg" role="dialog"><div class="calhead"><h2 class="ttl">' +
+      date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</h2></div>' + body + '</div>');
+    var pop = document.getElementById("daydlg"), a = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = a.right + w <= innerWidth ? a.right - 2 : a.left - w + 2;
+    pop.style.left = Math.max(4, left) + "px"; pop.style.top = Math.max(4, Math.min(a.top, innerHeight - h - 4)) + "px";
   }
   function renderHome() {
     var cards = displaySubjects().map(function (x) {
@@ -647,9 +605,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       return '<div class="scard ' + (yellow ? "tint-soon ypv" : "") + '" role="button" tabindex="0" data-cid="' + esc(x.s.id) + '" data-topics="' + esc(x.s.id) + '"><div class="hrow" style="flex-wrap:nowrap"><div class="name" style="flex:1;min-width:0"><span class="code">' + x.code + '</span><span title="' + esc(x.s.name) + '">' + esc(x.s.name) + '</span></div>' + (list.length ? '<span class="cd hcd" data-cd="' + list[0].due + '">' + clock(list[0].due - Date.now()) + '</span>' : '') + '</div>' +
         (list.length ? '<ul class="rems">' + list.map(remLine).join("") + '</ul>' : '') + '</div>';
     }).join("");
-    return '<header><h1>OLD BOOK</h1><div class="hrow"><button class="btn small" data-sync="1">Sync</button><button class="btn ghost small" data-export="1">Export</button>' +
-      '<label class="btn ghost small filebtn" for="importFile">Import</label>' +
-      '<input type="file" id="importFile" accept=".json,application/json" hidden></div></header>' +
+    return '<header><h1>OLD BOOK</h1><div class="hrow"><button class="btn small" data-sync="1">Sync</button></div></header>' +
       renderNotes() +
       '<form class="addrow" id="addSubject"><input type="text" id="subjectName" placeholder="New subject" maxlength="80" autocomplete="off" aria-label="Subject name">' +
       '<button class="btn" type="submit">Add</button></form>' +
@@ -657,11 +613,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   }
   function renderNotes() {
     var h = "";
-    if (view.pending) {
-      var p = view.pending;
-      h += '<div class="note warn">This file is version ' + pad2(p.ver || 0) + ', older than the current version (' + pad2(getVer()) + '). Replace current data with this file?</div>' +
-        '<div class="row"><button class="btn small" data-doimport="1">Replace</button><button class="btn ghost small" data-cancelimport="1">Cancel</button></div>';
-    }
     if (view.msg) h += '<div class="note' + (view.msg.warn ? " warn" : "") + '">' + esc(view.msg.text) + '</div>';
     return h;
   }
@@ -1616,9 +1567,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var d = el.dataset, keepMsg = d.export || d.doimport || d.cancelimport;
     if (!keepMsg) { view.msg = null; view.pending = null; }
     if (!d.askren && !d.ren && !d.editdate) { view.rename = null; view.editDate = null; }
-    if (d.export) { view.pending = null; exportFile(); return; }
-    if (d.doimport) { applyImport(); return; }
-    if (d.cancelimport) view.pending = null;
     else if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
     else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
     else if (d.nexp) { exportNoteRow(view.subjectId, d.nexp); return; }
@@ -1698,7 +1646,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var t = e.target;
     if (t.hasAttribute && t.hasAttribute("data-fsel")) { view.fsel[t.getAttribute("data-fsel")] = t.checked; updBulk(); return; }
     if (t.hasAttribute && t.hasAttribute("data-fselall")) { app.querySelectorAll("[data-fsel]").forEach(function (b) { b.checked = t.checked; view.fsel[b.getAttribute("data-fsel")] = t.checked; }); updBulk(); return; }
-    if (t.id === "importFile") { if (t.files && t.files[0]) readImport(t.files[0]); return; }
     if (t.id === "imgFile") { if (t.files && t.files.length && view.subjectId) addImages(t.files, view.subjectId); return; }
     if (t.id && t.id.indexOf("tf-") === 0) { if (t.files && t.files.length && view.subjectId) { view.open["t:" + t.id.slice(3)] = true; addFiles(t.files, view.subjectId, t.id.slice(3)); } return; }
     if (t.id === "libTopic") { view.libTopic = t.value; return; }
@@ -1763,14 +1710,14 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (e.relatedTarget && w.contains(e.relatedTarget)) return;
     var key = w.getAttribute("data-dwrap"), h = dt(key);
     clearTimeout(h.close);
-    if (view.dpop !== key && e.target.closest("[data-dhov]")) { clearTimeout(h.open); h.open = setTimeout(function () { setPop(key, true); }, 500); }
+    if (view.dpop !== key && e.target.closest("[data-dhov]")) { clearTimeout(h.open); setPop(key, true); }
   });
   app.addEventListener("mouseout", function (e) {
     var w = e.target.closest && e.target.closest("[data-dwrap]"); if (!w) return;
     if (e.relatedTarget && w.contains(e.relatedTarget)) return;
     var key = w.getAttribute("data-dwrap"), h = dt(key);
     clearTimeout(h.open);
-    if (view.dpop === key) { clearTimeout(h.close); h.close = setTimeout(function () { setPop(key, false); }, 500); }
+    if (view.dpop === key) { clearTimeout(h.close); setPop(key, false); }
   });
   app.addEventListener("focusout", function (e) {
     if (e.target.id !== "dateIn") return;
@@ -1789,32 +1736,34 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   });
 
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-calnav],[data-day],[data-dayclose],[data-gosub]"); if (!el) return;
+    var el = e.target.closest("[data-calnav],[data-day],[data-gosub]"); if (!el) return;
     var d = el.dataset;
     if (d.calnav) {
       if (d.calnav === "today") { var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); }
       else { var m = cal.m + (+d.calnav); cal.y += Math.floor(m / 12); cal.m = (m % 12 + 12) % 12; }
-      renderCal();
-    } else if (d.day) showDay(d.day);
-    else if (d.dayclose) { if (d.dayclose === "bg" && e.target !== el) return; showDay(null); }
-    else if (d.gosub) { showDay(null); view.subjectId = d.gosub; view.tab = "topics"; view.confirm = null; view.viewer = null; view.msg = null; render(); }
+      showDay(null); renderCal();
+    } else if (d.day) showDay(d.day, el);
+    else if (d.gosub) { calSet(false); view.subjectId = d.gosub; view.tab = "topics"; view.confirm = null; view.viewer = null; view.msg = null; render(); }
   });
   // touch screens have no hover, so tapping still works there only
   if (window.matchMedia("(hover: none)").matches) {
     document.getElementById("calToggle").addEventListener("click", function () { calSet(!document.body.classList.contains("calopen")); });
     document.getElementById("calBack").addEventListener("click", function () { calSet(false); });
   }
-  var edgeT = 0, closeT = 0;
-  function calSet(o) { document.body.classList.toggle("calopen", o); document.getElementById("calToggle").textContent = o ? "‹" : "›"; }
+  function calSet(o) { document.body.classList.toggle("calopen", o); document.getElementById("calToggle").textContent = o ? "‹" : "›"; if (!o) showDay(null); }
   document.addEventListener("mousemove", function (e) {
-    var open = document.body.classList.contains("calopen"), edge = e.clientX <= 12 || !!(e.target.closest && e.target.closest("#calToggle")), inside = edge || !!(e.target.closest && e.target.closest("#cal,#calToggle"));
-    if (!open) { if (edge) { if (!edgeT) edgeT = setTimeout(function () { edgeT = 0; calSet(true); }, 500); } else { clearTimeout(edgeT); edgeT = 0; } return; }
-    if (inside) { clearTimeout(closeT); closeT = 0; } else if (!closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 500);
+    var on = function (sel) { return !!(e.target.closest && e.target.closest(sel)); };
+    var open = document.body.classList.contains("calopen"), edge = e.clientX <= 12 || on("#calToggle");
+    if (!open) { if (edge) calSet(true); } else if (!edge && !on("#cal,#daydlg")) calSet(false);
   });
-  document.documentElement.addEventListener("mouseleave", function () {
-    clearTimeout(edgeT); edgeT = 0;
-    if (document.body.classList.contains("calopen") && !closeT) closeT = setTimeout(function () { closeT = 0; calSet(false); }, 500);
+  document.documentElement.addEventListener("mouseleave", function (e) { if (e.clientX > 12 && document.body.classList.contains("calopen")) calSet(false); });
+  // day details follow the pointer
+  document.addEventListener("mouseover", function (e) {
+    if (!e.target.closest || e.target.closest("#daydlg")) return;
+    var day = e.target.closest("[data-day]"), k = day && day.getAttribute("data-day");
+    if (!k) showDay(null); else if (k !== cal.day || !document.getElementById("daydlg")) showDay(k, day);
   });
+  document.getElementById("cal").addEventListener("scroll", function () { showDay(null); });
   var lastDay = dkey(Date.now());
   setInterval(function () {
     var nodes = document.querySelectorAll("[data-cd]"), expired = false, now = Date.now();
@@ -1874,14 +1823,17 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       d.remove(); if (f) f(v);
     });
   }
-  function askToken() {
-    syncDlg("ใส่ GitHub token", '<input type="password" autocomplete="off" aria-label="GitHub token">', [["บันทึกและ Sync", function (v) { if (v) { ls("sync-token", v); sync(); } }], ["ยกเลิก"]]);
+  function askToken(why) {
+    syncDlg("ใส่ GitHub token", (why ? '<p role="alert" style="color:#f87171">' + why + '</p>' : '') + '<input type="password" autocomplete="off" aria-label="GitHub token">', [["บันทึกและ Sync", function (v) {
+      v = v.replace(/[^\x21-\x7e]/g, ""); if (!v) return;
+      if (!/^(github_pat_|ghp_)/.test(v)) { askToken("ค่านี้ไม่ใช่ token ต้องขึ้นต้นด้วย github_pat_ หรือ ghp_"); return; }
+      ls("sync-token", v); sync(); }], ["ยกเลิก"]]);
   }
   function run(p) {
     syncing = true;
     return p().catch(function (e) {
-      if (e.status === 401) { ls("sync-token", ""); askToken(); return; }
-      say(e.status === 409 || e.status === 422 ? "ข้อมูลบน GitHub เพิ่งเปลี่ยน กด Sync อีกครั้ง" : "Sync ไม่สำเร็จ: " + e.message, true);
+      if (e.status === 401) { ls("sync-token", ""); say("Sync ไม่สำเร็จ", true); askToken("GitHub ไม่รับ token นี้ (401) อาจคัดลอกไม่ครบ หมดอายุ หรือถูกลบแล้ว"); return; }
+      say(e.status === 409 || e.status === 422 ? "ข้อมูลบน GitHub เพิ่งเปลี่ยน กด Sync อีกครั้ง" : e.status === 403 || e.status === 404 ? "token นี้ไม่มีสิทธิ์ใน lasagna142/old-book-data (ต้องมี Contents: Read and write)" : "Sync ไม่สำเร็จ: " + e.message, true);
     }).then(function () { syncing = false; });
   }
   function sync() {
