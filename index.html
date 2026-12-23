@@ -1768,63 +1768,138 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     if (expired && !document.getElementById("daydlg") && !view.viewer) { var a = document.activeElement; if (!(a && a.tagName === "INPUT" && (a.type === "text" || a.type === "date"))) render(); }
   }, 1000);
 
-  // ---------- Save / Load: each save is one file in the GitHub repo lasagna142/old-book-data ----------
-  var GH_REPO = "https://api.github.com/repos/lasagna142/old-book-data", SAVE_DIR = "saves/", SAVE_RE = /^obook_(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)\.obook$/, MAX_B64 = 95 * 1024 * 1024;
+  // ---------- Save / Load: every save is a folder in the GitHub repo lasagna142/old-book-data (one commit per save, files uploaded one by one, no practical size limit) ----------
+  var GH_REPO = "https://api.github.com/repos/lasagna142/old-book-data", SAVE_DIR = "saves/", RAW = "application/vnd.github.raw+json", CHUNK = 40 * 1024 * 1024;
+  var SAVE_RE = /^obook_(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)$/, prog = function () {};
   function lg(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function ls(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function statusErr(s) { var e = new Error("HTTP " + s); e.status = s; return e; }
   function ghc(path, o) {
     o = o || {};
     var h = { Authorization: "Bearer " + lg("sync-token"), Accept: o.accept || "application/vnd.github+json" };
     if (o.body) h["Content-Type"] = "application/json";
     return fetch(GH_REPO + path, { method: o.method || "GET", headers: h, body: o.body ? JSON.stringify(o.body) : undefined, cache: "no-store" }).then(function (r) {
-      if (r.ok || (o.ok404 && r.status === 404)) return r;
-      var e = new Error("HTTP " + r.status); e.status = r.status; throw e;
+      if (r.ok || (o.ok && o.ok.indexOf(r.status) >= 0)) return r;
+      throw statusErr(r.status);
+    });
+  }
+  function ghj(path, o) { return ghc(path, o).then(function (r) { return r.json(); }); }
+  function pool(items, n, fn) {   // run fn over items, n at a time
+    return new Promise(function (res, rej) {
+      var i = 0, active = 0, failed = false;
+      function next() {
+        if (failed) return;
+        if (i >= items.length) { if (!active) res(); return; }
+        var it = items[i++]; active++;
+        Promise.resolve().then(function () { return fn(it); }).then(function () { active--; next(); }, function (e) { failed = true; rej(e); });
+      }
+      if (!items.length) { res(); return; }
+      for (var k = 0; k < Math.min(n, items.length); k++) next();
     });
   }
   function stamp(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "_" + pad2(d.getHours()) + "-" + pad2(d.getMinutes()) + "-" + pad2(d.getSeconds()); }
   function saveLabel(ts) { var d = new Date(ts); return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + "  " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+  function ensureDb() { return idb ? Promise.resolve() : openDb().then(function (db) { idb = db; }); }
+  // latest commit of the default branch (creates the first commit if the repo is completely empty)
+  function headInfo() {
+    return ghj("").then(function (r) {
+      var br = r.default_branch || "main";
+      function get() { return ghc("/git/ref/heads/" + br, { ok: [404, 409] }); }
+      return get().then(function (x) {
+        if (x.status === 404 || x.status === 409) return ghc("/contents/README.md", { method: "PUT", body: { message: "Init", content: btoa("OLD BOOK saves\n") } }).then(get);
+        return x;
+      }).then(function (x) { return x.json(); }).then(function (ref) {
+        return ghj("/git/commits/" + ref.object.sha).then(function (c) { return { branch: br, commit: ref.object.sha, tree: c.tree.sha }; });
+      });
+    });
+  }
+  function treeFiles(h, prefix) {
+    return ghj("/git/trees/" + h.tree + "?recursive=1").then(function (t) { return (t.tree || []).filter(function (x) { return x.type === "blob" && x.path.indexOf(prefix) === 0; }); });
+  }
+  function commitTree(h, entries, msg) {
+    return ghj("/git/trees", { method: "POST", body: { base_tree: h.tree, tree: entries } }).then(function (t) {
+      return ghj("/git/commits", { method: "POST", body: { message: msg, tree: t.sha, parents: [h.commit] } });
+    }).then(function (c) { return ghc("/git/refs/heads/" + h.branch, { method: "PATCH", body: { sha: c.sha } }); });
+  }
   function listSaves() {
-    return ghc("/contents/saves", { ok404: true }).then(function (r) {
+    return ghc("/contents/saves", { ok: [404] }).then(function (r) {
       if (r.status !== 404) return r.json();
-      return ghc("", { ok404: true }).then(function (rr) { if (rr.status === 404) { var e = new Error("HTTP 404"); e.status = 404; throw e; } return []; });   // folder not created yet vs. repo not reachable
+      return ghc("").then(function () { return []; });   // no saves folder yet; this throws if the repo itself cannot be reached
     }).then(function (a) {
-      return (Array.isArray(a) ? a : []).filter(function (f) { return /\.obook$/.test(f.name); }).map(function (f) {
+      return (Array.isArray(a) ? a : []).filter(function (f) { return f.type === "dir" && SAVE_RE.test(f.name); }).map(function (f) {
         var m = SAVE_RE.exec(f.name);
-        return { name: f.name, sha: f.sha, size: f.size, ts: m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : 0 };
+        return { name: f.name, ts: new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() };
       }).sort(function (a, b) { return b.ts - a.ts || (a.name < b.name ? 1 : -1); });
     });
   }
-  function localImages() {
-    var p = idb ? Promise.resolve() : openDb().then(function (db) { idb = db; });
-    return p.then(function () { return idb ? imgAll() : []; }).then(function (recs) {
-      return Promise.all(recs.map(function (r) {
-        return blobToDataUrl(r.blob).then(function (d) { return { id: r.id, subjectId: r.subjectId, topicId: r.topicId || null, name: r.name, at: r.at, data: d }; });
-      }));
+  // write a new save (and, when overwriting, remove the old one in the same commit)
+  function writeSave(oldName) {
+    var name = "obook_" + stamp(new Date()), base = SAVE_DIR + name + "/", entries = [], manifest = [], jobs = [], h;
+    prog("Reading data…");
+    return headInfo().then(function (x) { h = x; return ensureDb(); }).then(function () { return idb ? imgAll() : []; }).then(function (recs) {
+      recs.forEach(function (r, k) {
+        var n = Math.max(1, Math.ceil(r.blob.size / CHUNK));
+        manifest.push({ k: k, id: r.id, subjectId: r.subjectId, topicId: r.topicId || null, name: r.name, type: r.type || "", at: r.at, parts: n });
+        for (var i = 0; i < n; i++) jobs.push({ path: base + "f/" + k + "_" + i, blob: r.blob.slice(i * CHUNK, (i + 1) * CHUNK) });
+      });
+      var done = 0;
+      return pool(jobs, 3, function (j) {
+        return blobToDataUrl(j.blob).then(function (u) { return ghj("/git/blobs", { method: "POST", body: { content: u.slice(u.indexOf(",") + 1), encoding: "base64" } }); }).then(function (b) {
+          entries.push({ path: j.path, mode: "100644", type: "blob", sha: b.sha }); prog("Uploading files… " + (++done) + " / " + jobs.length);
+        });
+      });
+    }).then(function () {
+      return ghj("/git/blobs", { method: "POST", body: { content: JSON.stringify({ app: "old-book", obook: 2, savedAt: new Date().toISOString(), subjects: state.subjects, files: manifest }), encoding: "utf-8" } });
+    }).then(function (b) {
+      entries.push({ path: base + "data.json", mode: "100644", type: "blob", sha: b.sha });
+      return oldName ? treeFiles(h, SAVE_DIR + oldName + "/") : [];
+    }).then(function (old) {
+      old.forEach(function (x) { entries.push({ path: x.path, mode: "100644", type: "blob", sha: null }); });
+      prog("Finishing…");
+      return commitTree(h, entries, "Save " + name);
     });
   }
-  function putSave(name, sha) {
-    return localImages().then(function (images) {
-      var json = JSON.stringify({ app: "review-tracker", obook: 1, version: 2, savedAt: new Date().toISOString(), subjects: state.subjects, images: images });
-      return blobToDataUrl(new Blob([json]));
-    }).then(function (u) {
-      var b64 = u.slice(u.indexOf(",") + 1);
-      if (b64.length > MAX_B64) { var e = new Error("too big"); e.big = true; throw e; }
-      return ghc("/contents/" + SAVE_DIR + encodeURIComponent(name), { method: "PUT", body: { message: "Save " + name, content: b64, sha: sha } });
+  function delSave(f) {
+    return headInfo().then(function (h) {
+      return treeFiles(h, SAVE_DIR + f.name + "/").then(function (old) {
+        return commitTree(h, old.map(function (x) { return { path: x.path, mode: "100644", type: "blob", sha: null }; }), "Delete " + f.name);
+      });
     });
   }
-  function delSave(f) { return ghc("/contents/" + SAVE_DIR + encodeURIComponent(f.name), { method: "DELETE", body: { message: "Delete " + f.name, sha: f.sha } }); }
   function loadSave(f) {
-    return ghc("/contents/" + SAVE_DIR + encodeURIComponent(f.name), { accept: "application/vnd.github.raw+json" }).then(function (r) { return r.json(); }).then(function (raw) {
-      var parsed = cleanState(raw); if (!parsed) throw new Error("This file is not a valid save.");
-      view.pending = { state: parsed, images: Array.isArray(raw.images) ? raw.images : [], ver: 0 };
-      return (idb ? Promise.resolve() : openDb().then(function (db) { idb = db; })).then(applyImport);
-    }).then(function () { view.msg = { text: "Loaded save " + saveLabel(f.ts), warn: false }; render(); });
+    var prefix = SAVE_DIR + f.name + "/", map = {}, man, got = [];
+    prog("Reading save…");
+    return headInfo().then(function (h) { return treeFiles(h, prefix); }).then(function (files) {
+      files.forEach(function (t) { map[t.path.slice(prefix.length)] = t.sha; });
+      if (!map["data.json"]) throw new Error("This save is empty or damaged.");
+      return ghc("/git/blobs/" + map["data.json"], { accept: RAW }).then(function (r) { return r.json(); });
+    }).then(function (raw) {
+      var parsed = cleanState(raw); if (!parsed) throw new Error("This save is not valid.");
+      man = { state: parsed, files: Array.isArray(raw.files) ? raw.files : [] };
+      man.files.forEach(function (m) { for (var i = 0; i < m.parts; i++) if (!map["f/" + m.k + "_" + i]) throw new Error("A file is missing from this save."); });
+      var done = 0;
+      return pool(man.files, 3, function (m) {
+        var ps = []; for (var i = 0; i < m.parts; i++) ps.push(i);
+        return Promise.all(ps.map(function (i) { return ghc("/git/blobs/" + map["f/" + m.k + "_" + i], { accept: RAW }).then(function (r) { return r.blob(); }); })).then(function (blobs) {
+          got.push({ m: m, blob: new Blob(blobs, { type: m.type || "" }) }); prog("Downloading files… " + (++done) + " / " + man.files.length);
+        });
+      });
+    }).then(function () {
+      prog("Applying…");
+      return ensureDb().then(function () { return idb ? imgClear() : null; }).then(function () {
+        return got.reduce(function (c, g) {
+          return c.then(function () { return idb ? imgPut({ id: String(g.m.id || uid()), subjectId: g.m.subjectId, topicId: g.m.topicId || null, name: String(g.m.name || "file").slice(0, 160), type: g.m.type || "", blob: g.blob, at: +g.m.at || Date.now() }) : null; });
+        }, Promise.resolve());
+      });
+    }).then(function () {
+      state = man.state; persist(); view.open = {}; view.fsel = {}; view.subjectId = null; view.pending = null;
+      view.msg = { text: "Loaded save " + saveLabel(f.ts), warn: false }; render();
+    });
   }
   function errText(e) {
-    if (e.big) return "Too large for GitHub (limit about 70 MB of data). Remove some files and try again.";
-    if (e.status === 403) return "GitHub refused (403). The token needs Contents: Read and write on old-book-data.";
+    if (e.status === 403) return "GitHub refused (403). The token needs Contents: Read and write on old-book-data, or the rate limit was hit.";
     if (e.status === 404) return "Repository not found (404). Check that the token can access lasagna142/old-book-data.";
-    if (e.status === 409 || e.status === 422) return "GitHub says the file changed at the same time. Try again.";
+    if (e.status === 409 || e.status === 422) return "GitHub says the repository changed at the same time. Try again.";
     if (e instanceof TypeError) return "Cannot reach GitHub. Check the internet connection.";
     return "Failed: " + (e.message || e);
   }
@@ -1839,7 +1914,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     });
   }
   function askToken(why, then) {
-    syncDlg("GitHub token (kept only in this browser)", (why ? '<p role="alert" style="color:#f87171">' + why + '</p>' : '') + '<input type="password" autocomplete="off" aria-label="GitHub token">', [["Save token", function (v) {
+    syncDlg("GitHub token", '<p class="fmeta">Paste the token you created for lasagna142/old-book-data. It is stored only in this browser, once per device.</p>' + (why ? '<p role="alert" style="color:#f87171">' + why + '</p>' : '') + '<input type="password" autocomplete="off" aria-label="GitHub token">', [["Save token", function (v) {
       v = v.replace(/[^\x21-\x7e]/g, ""); if (!v) return;
       if (!/^(github_pat_|ghp_)/.test(v)) { askToken("That is not a token. It starts with github_pat_ or ghp_", then); return; }
       ls("sync-token", v); if (then) then(); }], ["Cancel"]]);
@@ -1848,12 +1923,13 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     var old = document.getElementById("savedlg"); if (old) old.remove();
     if (!lg("sync-token")) { askToken("", function () { saveDlg(kind); }); return; }
     document.body.insertAdjacentHTML("beforeend", '<div class="dlg" id="savedlg"><div class="dlgbox" role="dialog" aria-modal="true"><div class="calhead"><h2 class="ttl" style="font-size:1.125rem">' + (kind === "save" ? "Save" : "Load") + '</h2><button class="calbtn" data-sx="close" aria-label="Close">✕</button></div>' +
+      '<div class="fmeta">Repository: lasagna142/old-book-data<br>Token: saved on this device (…' + esc(lg("sync-token").slice(-4)) + ')</div>' +
       (kind === "save" ? '<button class="btn" data-sx="new">+ New save</button>' : '') +
       '<div class="fmeta" id="sxMsg" role="status"></div><div class="files" id="sxList"><div class="empty">Loading…</div></div>' +
-      '<div class="row"><button class="btn ghost small" data-sx="token">Change token</button></div></div></div>');
+      '<div class="row"><button class="btn ghost small" data-sx="token">Change token</button><button class="btn ghost small" data-sx="notoken">Remove token</button></div></div></div>');
     var dg = document.getElementById("savedlg"), list = {}, working = false;
     function msg(t, warn) { var m = document.getElementById("sxMsg"); if (m) { m.textContent = t || ""; m.style.color = warn ? "#f87171" : ""; } }
-    function busy(on) { working = on; dg.querySelectorAll("button").forEach(function (b) { b.disabled = on; }); }
+    function busy(on) { working = on; prog = on ? function (t) { msg(t); } : function () {}; dg.querySelectorAll("button").forEach(function (b) { b.disabled = on; }); }
     function fail(e) {
       if (e.status === 401) { ls("sync-token", ""); dg.remove(); askToken("GitHub did not accept this token (401). It may be incomplete, expired or deleted.", function () { saveDlg(kind); }); return; }
       msg(errText(e), true);
@@ -1864,7 +1940,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         var box = document.getElementById("sxList"); if (!box) return;
         box.innerHTML = a.length ? a.map(function (f) {
           var n = esc(f.name);
-          return '<div class="frow" style="grid-template-columns:minmax(0,1fr)"><div><div class="fname">' + esc(saveLabel(f.ts)) + '</div><div class="fmeta">obook · ' + fmtSize(f.size) + '</div></div><div class="facts">' +
+          return '<div class="frow" style="grid-template-columns:minmax(0,1fr)"><div><div class="fname">' + esc(saveLabel(f.ts)) + '</div><div class="fmeta">obook</div></div><div class="facts">' +
             (kind === "save" ? '<button class="btn ghost small" data-sx="over" data-f="' + n + '">Overwrite</button>' : '<button class="btn small" data-sx="load" data-f="' + n + '">Load</button>') +
             '<button class="btn ghost small ibtn b-del" data-sx="del" data-f="' + n + '" aria-label="Delete" title="Delete">' + ICO_TRASH + '</button></div></div>';
         }).join("") : '<div class="empty">No saves yet</div>';
@@ -1880,14 +1956,13 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var a = b.getAttribute("data-sx"), f = list[b.getAttribute("data-f")];
       if (a === "close") dg.remove();
       else if (a === "token") { dg.remove(); askToken("", function () { saveDlg(kind); }); }
-      else if (a === "new") go(function () { return putSave("obook_" + stamp(new Date()) + ".obook"); }, "Saved");
-      else if (a === "over" && f) confirmDlg("Replace this save with the current data?", "Overwrite", function () {
-        go(function () { return putSave("obook_" + stamp(new Date()) + ".obook").then(function () { return delSave(f); }); }, "Overwritten");
-      });
+      else if (a === "notoken") { ls("sync-token", ""); dg.remove(); view.msg = { text: "Token removed from this device.", warn: false }; render(); }
+      else if (a === "new") go(function () { return writeSave(); }, "Saved");
+      else if (a === "over" && f) confirmDlg("Replace this save with the current data?", "Overwrite", function () { go(function () { return writeSave(f.name); }, "Overwritten"); });
       else if (a === "del" && f) confirmDlg("Delete this save from GitHub?", "Delete", function () { go(function () { return delSave(f); }, "Deleted"); });
       else if (a === "load" && f) confirmDlg("Replace everything on this device with this save?", "Load", function () {
         busy(true); msg("Loading…");
-        loadSave(f).then(function () { dg.remove(); }, function (e) { busy(false); fail(e); });
+        loadSave(f).then(function () { dg.remove(); prog = function () {}; }, function (e) { busy(false); fail(e); });
       });
     });
     busy(true); msg("Reading saves…");
