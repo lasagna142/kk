@@ -40,33 +40,35 @@ body.calopen #calToggle { left: min(780px, 96vw); }
 header { position: relative; }
 .wb { overscroll-behavior: none; position: fixed; inset: 0; z-index: 60; background: #fff; overflow: hidden; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
 .wb canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
-.wb.t-pen canvas, .wb.t-hl canvas, .wb.t-rect canvas, .wb.t-ell canvas, .wb.t-line canvas, .wb.t-arrow canvas { cursor: crosshair; }
-.wb.t-hand canvas { cursor: grab; } .wb.t-text canvas { cursor: text; } .wb.t-eraser canvas, .wb.t-eraser2 canvas { cursor: cell; }
-.wbb.on .eri { filter: brightness(.8); }
-.eri { font-weight: 700; }
-#wbt { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+#wbo { pointer-events: none; display: none; }
+.wb.ro #wbo { pointer-events: auto; display: block; }
+.wb.t-pen canvas, .wb.t-shape canvas { cursor: crosshair; }
+.wb.t-hand canvas { cursor: grab; } .wb.t-text #wbc { cursor: text; } .wb.t-eraser canvas { cursor: cell; }
+#wbt { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; --ik: 1; }
 .wbtx { position: absolute; pointer-events: none; font-family: var(--font); line-height: 1.8; }
-.wb.t-text .wbtx { pointer-events: auto; }
-.wbtx .ed { white-space: pre; min-width: 1.2em; min-height: 1.8em; line-height: 1.8; padding: 3px 6px; outline: 0; border: 1px dashed transparent; border-radius: 4px; user-select: text; -webkit-user-select: text; cursor: text; }
-.wb.t-text .wbtx .ed { border-color: rgba(25,113,194,.35); }
+.wb.t-text:not(.ro) .wbtx { pointer-events: auto; }
+.wbtx::before { content: ""; position: absolute; inset: calc(-8px * var(--ik)); }
+.wbtx .ed { white-space: pre; min-width: 1.2em; min-height: 1.8em; line-height: 1.8; padding: .107em .214em; outline: 0; border: 0; border-radius: 2px; user-select: none; -webkit-user-select: none; cursor: move; }
 .wbtx .ed.wrapx { white-space: pre-wrap; overflow-wrap: anywhere; box-sizing: border-box; }
-.wbtx .ed.hlx { background: #fde047; }
-.wbtx .rz { position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; background: #1971c2; border-radius: 3px; cursor: nwse-resize; display: none; touch-action: none; }
-.wbtx.sel .rz { display: block; pointer-events: auto; }
+.wbtx.editing .ed { user-select: text; -webkit-user-select: text; cursor: text; }
+.wb.t-text:not(.ro) .wbtx { outline: calc(1px * var(--ik)) dashed rgba(25,113,194,.35); }
+.wbtx.sel { outline: calc(1.5px * var(--ik)) solid #1971c2 !important; }
+.wb:not(.t-text) .wbtx.sel { outline: 0 !important; }
+.wbtx .hd { position: absolute; width: calc(14px * var(--ik)); height: calc(14px * var(--ik)); background: #fff; border: calc(1.5px * var(--ik)) solid #1971c2; border-radius: 50%; display: none; touch-action: none; transform: translate(-50%, -50%); }
+.wb.t-text:not(.ro) .wbtx.sel .hd { display: block; pointer-events: auto; }
+.hd[data-h="nw"] { left: 0; top: 0; cursor: nwse-resize; } .hd[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+.hd[data-h="sw"] { left: 0; top: 100%; cursor: nesw-resize; } .hd[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.hd[data-h="w"], .hd[data-h="e"] { top: 50%; width: calc(9px * var(--ik)); height: calc(22px * var(--ik)); border-radius: calc(5px * var(--ik)); cursor: ew-resize; }
+.hd[data-h="w"] { left: 0; } .hd[data-h="e"] { left: 100%; }
 .wbmini { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: rgba(19,19,22,.97); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 .wbmini[hidden] { display: none; }
-.hlA { background: #fde047; color: #111; padding: 0 5px; border-radius: 3px; font-weight: 700; }
-.wbtx.sel .ed { border-color: #1971c2; }
-.wbtx .grip { position: absolute; left: -2px; top: -22px; font-size: 14px; line-height: 1; padding: 3px 8px; background: #1971c2; color: #fff; border-radius: 4px 4px 0 0; cursor: move; display: none; touch-action: none; }
-.wb.t-text .wbtx .grip, .wb.t-select.ftx .wbtx .grip { display: block; }
-.wb.t-select.ftx .wbtx { pointer-events: auto; }
-.wb.t-select .wbtx.msel .ed { pointer-events: none; }
-.wbflt { position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: rgba(19,19,22,.96); border: 1px solid var(--line); border-radius: 12px; font-size: .875rem; white-space: nowrap; max-width: calc(100vw - 20px); overflow-x: auto; }
+.wbflt { position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 6px; background: rgba(19,19,22,.96); border: 1px solid var(--line); border-radius: 12px; }
 .wbflt[hidden] { display: none; }
-.wbflt label { display: flex; gap: 6px; align-items: center; }
-.wbflt input { width: 18px; height: 18px; }
+.wbflt .flt { opacity: .45; } .wbflt .flt.on { opacity: 1; }
 .mnsz { min-width: 32px; text-align: center; align-self: center; font-size: .875rem; }
 .wbtop { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(19,19,22,.94); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+.wb.ro .wbtop { border-bottom-color: #3ddc84; }
+.wb.ro .no-ro { display: none; }
 .wbtop .sp { flex: 1; min-width: 8px; }
 .wbtitle { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; }
 .wbst { color: var(--muted); font-size: .8125rem; }
@@ -74,11 +76,37 @@ header { position: relative; }
 .wbb { background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; min-height: 40px; min-width: 40px; padding: 4px 12px; font-size: 1rem; flex: none; }
 .wbb.on { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
 .wbtools { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 20px); display: flex; align-items: center; gap: 6px; padding: 8px; background: rgba(19,19,22,.96); border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; }
+.wbtools[hidden] { display: none; }
+.wbtools .tl { position: relative; display: flex; align-items: center; justify-content: center; padding: 4px 9px; }
+.cdot { position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); display: none; }
+.wbtools .tl[data-tool="pen"] .cdot { display: block; }
+.szn { position: absolute; right: 3px; bottom: 1px; font-size: .625rem; font-style: normal; line-height: 1; color: var(--muted); }
 .wbsep { width: 1px; height: 28px; background: var(--line); flex: none; }
 .wbc { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); flex: none; padding: 0; }
 .wbc.on { border-color: #fff; box-shadow: 0 0 0 2px #1971c2; }
-.wbb.sz { display: flex; align-items: center; justify-content: center; padding: 0; }
-.wbb.sz b { display: block; border-radius: 50%; background: currentColor; }
+.wbpop { position: absolute; z-index: 8; display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; min-width: 220px; max-width: calc(100vw - 16px); background: rgba(19,19,22,.98); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: .875rem; }
+.wbpop[hidden] { display: none; }
+.wbrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.rl { display: inline-flex; align-items: center; gap: 8px; }
+.wbrow input, .wbmode input, .tout input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.wbsw { position: relative; display: inline-block; width: 40px; height: 22px; border-radius: 11px; background: #4a4a54; flex: none; transition: background .15s; }
+.wbsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+input:checked + .wbsw { background: #3ddc84; } input:checked + .wbsw::after { transform: translateX(18px); }
+input:focus-visible + .wbsw { outline: 2px solid #1971c2; outline-offset: 2px; }
+.wbmode { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none; cursor: pointer; padding: 0 10px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .875rem; }
+.wbmode input:checked ~ span { color: #3ddc84; }
+.wbb.tout { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .875rem; }
+.wbb.tout input:checked ~ svg { color: #3ddc84; }
+.wbcols { display: flex; gap: 8px; align-items: center; }
+.wbwheel { position: relative; width: 28px; height: 28px; border-radius: 50%; flex: none; background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); border: 2px solid var(--line); overflow: hidden; cursor: pointer; }
+.wbwheel::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--cc, #1971c2); border: 1.5px solid #fff; pointer-events: none; }
+.wbwheel input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); opacity: 0; cursor: pointer; }
+.wbwheel.on { border-color: #fff; box-shadow: 0 0 0 2px #1971c2; }
+.wblvs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.wbb.lv { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 2px; min-width: 38px; min-height: 48px; font-size: .75rem; }
+.wbb.lv b { display: block; border-radius: 50%; background: currentColor; }
+.ro-only { display: none; } .wb.ro .ro-only { display: grid; }
+.wbshapes { display: flex; gap: 6px; }
 .calhead { display: flex; align-items: center; gap: 8px; }
 .calhead .ttl { flex: 1; font-size: 1.5rem; font-weight: 800; margin: 0; }
 .calbtn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 48px; min-width: 56px; padding: 2px 14px; font-weight: 700; font-size: 1.5rem; }
@@ -224,8 +252,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .wbsub { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; }
 .wbm { background: transparent; border: 0; color: var(--ink); text-align: left; padding: 9px 12px; border-radius: 8px; min-height: 40px; }
 .wbm:hover { background: var(--accent-soft); }
-.seldel { position: absolute; z-index: 6; color: #e3949b; border-color: rgba(214,125,133,.5); }
-.hlsw { min-width: 28px; width: 28px; padding: 0; border-radius: 50%; align-self: center; height: 28px; min-height: 28px; color: #333; }
 html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .prow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
 .prow input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
@@ -253,7 +279,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
 .wbsum { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0 10px; flex: none; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); border-radius: 6px; background: transparent; display: grid; place-content: center; }
 .wbsum::after { content: "✓"; color: #4ade80; font-size: 17px; font-weight: 800; line-height: 1; transform: scale(0); transition: transform .12s; }
 .wbsum:checked::after { transform: scale(1); }
-.seldel { display: flex; gap: 6px; align-items: center; }
 .wbb svg { display: block; }
 @media (max-width: 520px) { .topic-head { flex-wrap: wrap; } .tbtns { flex-wrap: wrap; } }
 .btn.b-edit { color: #ffffff; }
@@ -337,8 +362,19 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   var CHECK_ICON = ico('<path d="M5 12.5l4.5 4.5L19 7"/>');
   var BOX_ICON = ico('<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9"/><path d="M10 13h4"/>');
   var ICO_HAND = ico('<path d="M18 11V6a2 2 0 00-2-2 2 2 0 00-2 2"/><path d="M14 10V4a2 2 0 00-2-2 2 2 0 00-2 2v2"/><path d="M10 10.5V6a2 2 0 00-2-2 2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 114 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 012.83-2.82L7 15"/>', 20);
-  var ICO_PEN = ico('<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>', 20);
-  var ICO_HL = ico('<path d="M14 5l5 5-8 8-5-5z"/><path d="M6 13l-2 5 1.5 1.5L10 18"/><path d="M4 21h8"/>', 20);
+  var ICO_PEN = ico('<path d="M16.5 3.5a2.1 2.1 0 013 3L7.5 18.5 3 20l1.5-4.5z"/><path d="M14 6l4 4"/>', 22);
+  var ICO_HL = ico('<path d="M15.2 3.6l5.2 5.2-8.1 8.1-5.2-5.2z"/><path d="M7.1 11.7L4.4 17.9l5.4-.9"/><path d="M4 21h10" stroke-width="3" opacity=".45"/>', 22);
+  var ICO_ERASER = ico('<path d="M7 21l-4.3-4.3a2 2 0 010-2.8l9.6-9.6a2 2 0 012.8 0l5.6 5.6a2 2 0 010 2.8L13 21"/><path d="M22 21H7"/><path d="M5 11l9 9"/>', 22);
+  var ICO_TEXT = ico('<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>', 22);
+  var ICO_SHAPES = ico('<rect x="3" y="11" width="10" height="10" rx="1.5"/><circle cx="16" cy="8" r="5"/>', 22);
+  var ICO_SIZE = ico('<path d="M4 6h16" stroke-width="1.2"/><path d="M4 12h16" stroke-width="2.6"/><path d="M4 19h16" stroke-width="4.5"/>', 22);
+  var ICO_SELECT = ico('<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-dasharray="3 3"/><path d="M12 12l8.5 3.2-3.8 1.6L15 20.5z"/>', 22);
+  var ICO_CLOCK = ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 22);
+  var ICO_RULER = ico('<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>', 20);
+  var ICO_RECT = ico('<rect x="4" y="6" width="16" height="12" rx="1"/>', 22);
+  var ICO_ELL = ico('<ellipse cx="12" cy="12" rx="9" ry="6.5"/>', 22);
+  var ICO_LINE = ico('<path d="M5 19L19 5"/>', 22);
+  var ICO_ARROW = ico('<path d="M5 19L19 5"/><path d="M10 5h9v9"/>', 22);
   var ICO_TRASH = ico('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>', 18);
   var ICO_UP = ico('<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>');
   var ICO_DOWN = ico('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>');
@@ -507,7 +543,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       }
       (Array.isArray(s.projects) ? s.projects : []).forEach(function (pj) {
         if (!pj || typeof pj.title !== "string") return;
-        subject.projects.push({ id: typeof pj.id === "string" ? pj.id : uid(), title: pj.title.slice(0, 120), at: +pj.at || Date.now(),
+        subject.projects.push({ id: typeof pj.id === "string" ? pj.id : uid(), title: pj.title.slice(0, 120), at: +pj.at || Date.now(), sum: !!pj.sum,
           steps: (Array.isArray(pj.steps) ? pj.steps : []).filter(function (x) { return x && typeof x.title === "string"; }).map(function (x) { return { id: typeof x.id === "string" ? x.id : uid(), title: x.title.slice(0, 120), due: +x.due || Date.now(), done: !!x.done, doneAt: +x.doneAt || 0 }; }) });
       });
       out.subjects.push(subject);
@@ -689,6 +725,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var dateEl = ed ? '<input type="date" class="dateIn" data-pstart="' + pid + '" value="' + ymd(pj.at) + '" aria-label="Start date">' : dateHov(key, fmtY(pj.at), steps.slice(0, 8).map(function (x) { return '<span class="dchip"><b>' + fmt(x.due) + '</b>' + esc(x.title) + '</span>'; }).join("") + (steps.length > 8 ? '<span class="dchip">…</span>' : ''));
       return '<div class="topic"><div class="topic-head"><div class="tmain">' + titleBlock + '<div class="topic-date">' + dateEl + '</div></div>' +
         '<span class="row tbtns"><button class="btn ghost small ibtn b-edit" data-files="' + pid + '" aria-label="Files" title="Files">' + BOX_ICON + '</button>' +
+                '<button class="btn ghost small ibtn b-edit' + (pj.sum ? " on-sum" : "") + '" data-note="' + pid + '" aria-label="Open note" title="Note">' + NOTE_ICON + '</button>' +
                 '<button class="btn ghost small ibtn b-del" data-askdelp="' + pid + '" aria-label="Delete project" title="Delete">' + ICO_TRASH + '</button></span></div>' + body + '</div>';
     }).join("");
     return subjectHead(s) +
@@ -910,28 +947,57 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
   }
   function startBoard(sid, tid, title, data, existed) {
     var rid = "board-" + tid, nver = Math.max(1, parseInt(data.nver, 10) || 1);
-    var COLORS = ["#111111", "#e03131", "#f08c00", "#fcc419", "#2f9e44", "#1971c2", "#9c36b5"];
-    var TOOLS = [["hand", ICO_HAND, "Pan (hand)"], ["select", "↖", "Select (drag a box)"], ["pen", ICO_PEN, "Pen"], ["hl", ICO_HL, "Highlighter"], ["eraser", '<span class="eri" style="color:#ff5c8a">⌫</span>', "Object eraser (deletes the whole stroke)"], ["eraser2", '<span class="eri" style="color:#3ddc84">◍</span>', "Point eraser (erases part of a stroke)"], ["text", "T", "Text box"], ["rect", "▭", "Rectangle"], ["ell", "◯", "Ellipse"], ["line", "／", "Line"], ["arrow", "→", "Arrow"]];
+    var PRESETS = [["Red", "#e03131"], ["Yellow", "#fcc419"], ["Green", "#2f9e44"], ["Blue", "#1971c2"], ["Purple", "#9c36b5"]];
+    var SHAPES = [["rect", ICO_RECT, "Rectangle"], ["ell", ICO_ELL, "Ellipse"], ["line", ICO_LINE, "Line"], ["arrow", ICO_ARROW, "Arrow"]];
+    var SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 56, 72, 96, 128];
+    var TOUT = 3000, FADE = 900;   // Read Only "Time Out": fade starts 3 s after a stroke is finished
+    function lvls(cls) { var h = ""; for (var n = 1; n <= 10; n++) h += '<button class="wbb lv' + cls + '" data-lvl="' + n + '" aria-label="Size ' + n + '" title="Size ' + n + '"><b style="width:' + (2 + n * 1.6) + 'px;height:' + (2 + n * 1.6) + 'px"></b><span>' + n + '</span></button>'; return h; }
     var wb = document.createElement("div"); wb.className = "wb"; wb.id = "wb";
-    wb.innerHTML = '<canvas id="wbc"></canvas><div id="wbt"></div>' +
+    wb.innerHTML = '<canvas id="wbc"></canvas><div id="wbt"></div><canvas id="wbo"></canvas>' +
       '<div class="wbtop"><button class="wbb" data-act="back">← Back</button><b class="wbtitle">' + esc(title) + '</b><input type="checkbox" class="wbsum" id="wbsum" title="Note summarised" aria-label="Note summarised"><span class="wbst" id="wbst"></span><span class="sp"></span>' +
-      '<button class="wbb" data-act="undo" title="Undo">↶</button><button class="wbb" data-act="redo" title="Redo">↷</button>' +
-      '<button class="wbb" data-act="zout" title="Zoom out">−</button><span id="wbz" class="wbz">100%</span><button class="wbb" data-act="zin" title="Zoom in">+</button><button class="wbb" data-act="fit">Fit</button>' +
-      '<button class="wbb" data-act="clear">Clear</button><button class="wbb" data-act="file" title="File" aria-label="File menu">' + FILE_ICON + '</button></div>' +
-      '<div class="wbmenu" id="wbmenu" hidden><button class="wbm" data-act="mexp">Export ▾</button><div class="wbsub" id="wbsub" hidden><button class="wbm" data-act="png">PNG image</button><button class="wbm" data-act="pdf">PDF</button><button class="wbm" data-act="export">Note file (.json)</button></div><button class="wbm" data-act="import">Import</button></div>' +
-      '<button class="wbb seldel" id="wbseldel" data-act="del" hidden>' + ICO_TRASH + ' Delete</button>' +
-      '<div class="wbtools">' + TOOLS.map(function (t) { return '<button class="wbb tl" data-tool="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '">' + t[1] + '</button>'; }).join("") +
-      '<i class="wbsep"></i>' + COLORS.map(function (c) { return '<button class="wbc" data-color="' + c + '" style="background:' + c + '" aria-label="Color"></button>'; }).join("") +
-      '<i class="wbsep"></i>' + [0, 1, 2].map(function (i) { return '<button class="wbb sz" data-size="' + i + '" aria-label="Size"><b style="width:' + (6 + i * 5) + 'px;height:' + (6 + i * 5) + 'px"></b></button>'; }).join("") +
-      '<i class="wbsep"></i><button class="wbb" data-act="del" title="Delete selected">' + ICO_TRASH + '</button></div>' +
-      '<div class="wbmini" id="wbmini" hidden><button class="wbb" data-mini="bold" title="Bold"><b>B</b></button><button class="wbb" data-mini="hl" title="Highlight"><span class="hlA">A</span></button>' +
-      ["#fde047", "#86efac", "#f9a8d4", "#93c5fd", "#fdba74"].map(function (c) { return '<button class="wbb hlsw" data-mini="hlc" data-hlc="' + c + '" style="background:' + c + '" title="Highlight colour" aria-label="Highlight colour"></button>'; }).join("") +
-      '<button class="wbb hlsw" data-mini="hlx" title="Remove highlight" aria-label="Remove highlight" style="background:#fff">✕</button>' +
-      '<button class="wbb" data-mini="sdn" title="Smaller text">A−</button><span class="mnsz" id="mnsz">28</span><button class="wbb" data-mini="sup" title="Larger text">A+</button></div>' +
-      '<div class="wbflt" id="wbflt" hidden><b>Select:</b><label><input type="checkbox" data-flt="s" checked> Drawings</label><label><input type="checkbox" data-flt="text" checked> Text boxes</label><label><input type="checkbox" data-flt="shape" checked> Images &amp; shapes</label></div>' +
+      '<label class="wbmode" title="Write / Read Only"><input type="checkbox" id="wbro" role="switch" aria-label="Read Only mode"><i class="wbsw"></i><span id="wbmodetx">Write</span></label>' +
+      '<button class="wbb no-ro" data-act="undo" title="Undo">↶</button><button class="wbb no-ro" data-act="redo" title="Redo">↷</button>' +
+      '<button class="wbb" data-act="zout" title="Zoom out">−</button><span id="wbz" class="wbz">100%</span><button class="wbb" data-act="zin" title="Zoom in">+</button><button class="wbb" id="wbfit" data-act="fit">Fit</button>' +
+      '<button class="wbb" data-act="file" title="File" aria-label="File menu">' + FILE_ICON + '</button></div>' +
+      '<div class="wbmenu" id="wbmenu" hidden><button class="wbm" data-act="mexp">Export ▾</button><div class="wbsub" id="wbsub" hidden><button class="wbm" data-act="png">PNG image</button><button class="wbm" data-act="pdf">PDF</button></div><button class="wbm no-ro" data-act="import">Import</button></div>' +
+      // ---- write-mode toolbar: exactly 7 items ----
+      '<div class="wbtools" id="wbtw">' +
+        '<button class="wbb tl" data-tool="hand" title="Hand (pan)" aria-label="Hand (pan)">' + ICO_HAND + '</button>' +
+        '<button class="wbb tl" data-tool="pen" title="Pen / Highlighter" aria-label="Pen / Highlighter"><span class="tic"></span><i class="cdot"></i></button>' +
+        '<button class="wbb tl" data-tool="eraser" title="Eraser" aria-label="Eraser">' + ICO_ERASER + '</button>' +
+        '<button class="wbb tl" data-tool="text" title="Text box" aria-label="Text box">' + ICO_TEXT + '</button>' +
+        '<button class="wbb tl" data-tool="shape" title="Shapes" aria-label="Shapes">' + ICO_SHAPES + '</button>' +
+        '<button class="wbb tl" data-pop="size" title="Stroke size" aria-label="Stroke size">' + ICO_SIZE + '<em class="szn" id="wbszn">4</em></button>' +
+        '<button class="wbb tl" data-tool="select" title="Select / move (drag a box)" aria-label="Select / move">' + ICO_SELECT + '</button>' +
+      '</div>' +
+      // ---- read-only toolbar: exactly 3 items ----
+      '<div class="wbtools" id="wbtr" hidden>' +
+        '<button class="wbb tl" data-tool="pen" title="Pen / Highlighter" aria-label="Pen / Highlighter"><span class="tic"></span><i class="cdot"></i></button>' +
+        '<button class="wbb tl" data-tool="eraser" title="Eraser (temporary ink only)" aria-label="Eraser">' + ICO_ERASER + '</button>' +
+        '<label class="wbb tout" title="Time Out: strokes fade after 3 seconds"><input type="checkbox" id="wbtout" role="switch" aria-label="Time Out">' + ICO_CLOCK + '<span>Time Out</span><i class="wbsw"></i></label>' +
+      '</div>' +
+      // ---- popovers ----
+      '<div class="wbpop" id="pop-pen" hidden>' +
+        '<label class="wbrow"><span>Pen</span><input type="checkbox" id="wbhl" role="switch" aria-label="Highlighter mode"><i class="wbsw"></i><span>Highlighter</span></label>' +
+        '<label class="wbrow"><span class="rl">' + ICO_RULER + 'Straight line</span><input type="checkbox" id="wbruler" role="switch" aria-label="Straight line (ruler)"><i class="wbsw"></i></label>' +
+        '<div class="wbcols">' + PRESETS.map(function (p) { return '<button class="wbc" data-color="' + p[1] + '" style="background:' + p[1] + '" title="' + p[0] + '" aria-label="' + p[0] + '"></button>'; }).join("") +
+          '<label class="wbwheel" id="wbwheel" title="Custom colour"><input type="color" id="wbcol" value="#1971c2" aria-label="Custom colour"></label></div>' +
+        '<div class="wblvs ro-only">' + lvls("") + '</div>' +
+      '</div>' +
+      '<div class="wbpop" id="pop-eraser" hidden><label class="wbrow"><span>Freestyle</span><input type="checkbox" id="wberf" role="switch" aria-label="Freestyle eraser"><i class="wbsw"></i></label></div>' +
+      '<div class="wbpop" id="pop-shape" hidden><div class="wbshapes">' + SHAPES.map(function (s) { return '<button class="wbb" data-shape="' + s[0] + '" title="' + s[2] + '" aria-label="' + s[2] + '">' + s[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="wbpop" id="pop-size" hidden><div class="wblvs">' + lvls("") + '</div></div>' +
+      // ---- text format bar (only B / I / U / Font size, selection only) ----
+      '<div class="wbmini" id="wbmini" hidden><button class="wbb" data-mini="bold" title="Bold" aria-label="Bold"><b>B</b></button><button class="wbb" data-mini="italic" title="Italic" aria-label="Italic"><span style="font-style:italic;font-family:Georgia,serif">I</span></button><button class="wbb" data-mini="underline" title="Underline" aria-label="Underline"><span style="text-decoration:underline">U</span></button>' +
+      '<i class="wbsep"></i><button class="wbb" data-mini="sdn" title="Smaller text" aria-label="Smaller text">−</button><span class="mnsz" id="mnsz" title="Font size">28</span><button class="wbb" data-mini="sup" title="Larger text" aria-label="Larger text">+</button></div>' +
+      // ---- marquee filters (icons instead of words) ----
+      '<div class="wbflt" id="wbflt" hidden>' +
+        '<button class="wbb flt on" data-flt="s" title="Drawings" aria-label="Drawings" aria-pressed="true">' + ICO_PEN + '</button>' +
+        '<button class="wbb flt on" data-flt="text" title="Text boxes" aria-label="Text boxes" aria-pressed="true">' + ICO_TEXT + '</button>' +
+        '<button class="wbb flt on" data-flt="shape" title="Shapes and images" aria-label="Shapes and images" aria-pressed="true">' + ICO_SHAPES + '</button></div>' +
       '<input type="file" id="wbFile" accept="image/*,.json,application/json" hidden>';
     document.body.appendChild(wb); document.body.style.overflow = "hidden"; document.documentElement.classList.add("wbopen");
-    var cv = wb.querySelector("#wbc"), ctx = cv.getContext("2d"), layer = wb.querySelector("#wbt");
+    var cv = wb.querySelector("#wbc"), ctx = cv.getContext("2d"), layer = wb.querySelector("#wbt"), ov = wb.querySelector("#wbo"), octx = ov.getContext("2d");
     var HEX = /^#[0-9a-f]{3,8}$/i;
     function hlOf(v) { return !v ? false : (typeof v === "string" && HEX.test(v) ? v : "#fde047"); }
     function num(v, d) { v = +v; return isFinite(v) ? v : d; }
@@ -942,14 +1008,21 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       if (o.t === "rect" || o.t === "ell" || o.t === "line" || o.t === "arrow") { c.x1 = num(o.x1, 0); c.y1 = num(o.y1, 0); c.x2 = num(o.x2, 0); c.y2 = num(o.y2, 0); return c; }
       if (o.t === "img") { if (typeof o.src !== "string" || o.src.indexOf("data:image/") !== 0) return null; c.src = o.src; c.x = num(o.x, 0); c.y = num(o.y, 0); c.w = Math.max(10, num(o.w, 200)); c.h = Math.max(10, num(o.h, 200)); return c; }
       if (o.t === "text") { c.x = num(o.x, 0); c.y = num(o.y, 0); c.size = Math.min(400, Math.max(8, num(o.size, 24))); c.bw = num(o.bw, 0); c.bh = num(o.bh, 0); c.fw = Math.max(0, num(o.fw, 0));
-        c.runs = (Array.isArray(o.runs) ? o.runs : [{ t: o.text, b: o.bold, h: o.hl }]).slice(0, 2000).map(function (r) { return { t: String((r && r.t) || "").slice(0, 20000), b: !!(r && r.b), h: hlOf(r && r.h) }; });
+        c.runs = (Array.isArray(o.runs) ? o.runs : [{ t: o.text, b: o.bold, h: o.hl }]).slice(0, 2000).map(function (r) {
+          var s = num(r && r.s, 1); s = s > 0 ? Math.min(20, Math.max(.1, s)) : 1; if (Math.abs(s - 1) < .001) s = 1;
+          return { t: String((r && r.t) || "").slice(0, 20000), b: !!(r && r.b), i: !!(r && r.i), u: !!(r && r.u), s: s, h: hlOf(r && r.h) };
+        });
         c.text = c.runs.map(function (r) { return r.t; }).join(""); return c; }
       return null;
     }
     var objs = (Array.isArray(data.objs) ? data.objs : []).map(clean).filter(Boolean);
-    var vw = { x: num(data.view && data.view.x, 0), y: num(data.view && data.view.y, 0), k: Math.min(4, Math.max(.25, Math.round(num(data.view && data.view.k, 1) * 4) / 4)) };
-    var GRID = 32, textSize = 28, viaMarq = false, flt = { s: true, text: true, shape: true }, marq = null, sels = [], tool = "hand", color = COLORS[0], sizeI = 1, sel = null, imgs = {}, hist = [], hi = -1, dirty = true, closed = false, spaceDown = false, saveT = 0, commitT = 0, hasSaved = existed;
+    var vw = { x: num(data.view && data.view.x, 0), y: num(data.view && data.view.y, 0), k: Math.min(4, Math.max(.01, num(data.view && data.view.k, 1))) };
+    var GRID = 32, viaMarq = false, flt = { s: true, text: true, shape: true }, marq = null, sels = [], tool = "hand", sel = null, imgs = {}, hist = [], hi = -1, dirty = true, ovDirty = false, closed = false, spaceDown = false, saveT = 0, commitT = 0, hasSaved = existed;
     var lastWheel = 0, ptrs = {}, mode = null, cur = null, last = null, pinch = null, moved = false, erased = false, pend = null, resz = null;
+    // toolbar state
+    var penMode = "pen", ruler = false, freestyle = false, penColor = "#1971c2", hiColor = "#fcc419", lvl = 4, shapeKind = "rect", popFor = null, fitMode = true;
+    // Read Only: temporary scratch layer, never part of objs / save / export
+    var ro = false, scr = [], toutOn = false, toutAt = 0, wTool = "hand";
 
     function getImg(o) {
       var im = imgs[o.id]; if (!im) { im = imgs[o.id] = new Image(); im.onload = function () { dirty = true; }; im.src = o.src; } return im;
@@ -970,25 +1043,34 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         if (o.t === "arrow") { var a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), h = 10 + o.w * 2; c.beginPath(); c.moveTo(o.x2, o.y2); c.lineTo(o.x2 - h * Math.cos(a - .45), o.y2 - h * Math.sin(a - .45)); c.moveTo(o.x2, o.y2); c.lineTo(o.x2 - h * Math.cos(a + .45), o.y2 - h * Math.sin(a + .45)); c.stroke(); }
       } else if (o.t === "img") { var im = getImg(o); if (im.complete && im.naturalWidth) c.drawImage(im, o.x, o.y, o.w, o.h); else { c.strokeStyle = "#bbb"; c.strokeRect(o.x, o.y, o.w, o.h); } }
       else if (o.t === "text" && withText) {
-        var fam = getComputedStyle(document.body).fontFamily, lh = o.size * 1.8, max = o.fw ? o.fw - 14 : 1e9, lines = [[]], lw = 0;
-        c.textBaseline = "top";
+        // same metrics as the editable box: padding .214em / .107em, line height 1.8 x the biggest text on the line
+        var fam = getComputedStyle(document.body).fontFamily, padX = o.size * .214, padY = o.size * .107, max = o.fw ? o.fw - 2 * padX : 1e9, lines = [{ it: [], w: 0 }];
+        function fnt(r, fs) { return (r.i ? "italic " : "") + (r.b ? "bold " : "") + fs + "px " + fam; }
+        function put(r, fs, txt) { var w = c.measureText(txt).width, L = lines[lines.length - 1]; if (L.w + w > max && L.w > 0 && txt.trim()) { L = { it: [], w: 0 }; lines.push(L); } L.it.push({ t: txt, r: r, fs: fs, w: w }); L.w += w; }
+        c.textBaseline = "alphabetic";
         (o.runs || []).forEach(function (r) {
-          c.font = (r.b ? "bold " : "") + o.size + "px " + fam;
+          var fs = o.size * (r.s || 1); c.font = fnt(r, fs);
           r.t.split("\n").forEach(function (part, pi) {
-            if (pi > 0) { lines.push([]); lw = 0; }
+            if (pi > 0) lines.push({ it: [], w: 0 });
             part.split(/( +)/).forEach(function (wd) {
-              if (!wd) return; var w = c.measureText(wd).width;
-              if (lw + w > max && lw > 0 && wd.trim()) { lines.push([]); lw = 0; }
-              lines[lines.length - 1].push({ t: wd, b: r.b, h: r.h, w: w }); lw += w;
+              if (!wd) return;
+              if (c.measureText(wd).width > max && max < 1e8) { for (var q = 0; q < wd.length; q++) put(r, fs, wd[q]); } else put(r, fs, wd);
             });
           });
         });
-        lines.forEach(function (ln, i) {
-          var x = o.x + 6, ty = o.y + 3 + i * lh;
-          ln.forEach(function (sg) {
-            if (sg.h) { c.fillStyle = sg.h; c.fillRect(x, ty + (lh - o.size * 1.25) / 2, sg.w, o.size * 1.25); }
-            c.fillStyle = o.color; c.font = (sg.b ? "bold " : "") + o.size + "px " + fam; c.fillText(sg.t, x, ty + (lh - o.size) / 2); x += sg.w;
+        var yy = o.y + padY;
+        lines.forEach(function (L) {
+          var ms = o.size; L.it.forEach(function (s) { ms = Math.max(ms, s.fs); });
+          var lh = ms * 1.8; c.font = "normal " + ms + "px " + fam; var mt = c.measureText("M"), asc = mt.fontBoundingBoxAscent, dsc = mt.fontBoundingBoxDescent;
+          if (!asc) { asc = ms * .9; dsc = ms * .25; }
+          var base = yy + (lh - (asc + dsc)) / 2 + asc, xx = o.x + padX;
+          L.it.forEach(function (s) {
+            if (s.r.h) { c.fillStyle = s.r.h; c.fillRect(xx, base - s.fs * .95, s.w, s.fs * 1.25); }
+            c.fillStyle = o.color; c.font = fnt(s.r, s.fs); c.fillText(s.t, xx, base);
+            if (s.r.u) c.fillRect(xx, base + s.fs * .1, s.w, Math.max(1, s.fs / 16));
+            xx += s.w;
           });
+          yy += lh;
         });
       }
       c.restore();
@@ -1012,7 +1094,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       }
       return x >= b.x - tol && x <= b.x + b.w + tol && y >= b.y - tol && y <= b.y + b.h + tol;
     }
-    function pick(x, y) { var tol = 8 / vw.k; for (var i = objs.length - 1; i >= 0; i--) if (objs[i].t !== "text" && hit(objs[i], x, y, tol, true)) return objs[i]; return null; }
 
     function draw() {
       dirty = false;
@@ -1041,7 +1122,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         var mx = Math.min(marq.x0, marq.x1), my = Math.min(marq.y0, marq.y1), mw = Math.abs(marq.x1 - marq.x0), mh = Math.abs(marq.y1 - marq.y0);
         ctx.fillRect(mx, my, mw, mh); ctx.strokeRect(mx, my, mw, mh); ctx.restore();
       }
-      placeDel();
     }
     function selBox() {
       sels = sels.filter(function (o) { return objs.indexOf(o) >= 0; });
@@ -1050,69 +1130,71 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       sels.forEach(function (o) { var b = bbox(o); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
       return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     }
-    (function loop() { if (closed) return; if (dirty) draw(); requestAnimationFrame(loop); })();
-    function sizeCanvas() { var dpr = window.devicePixelRatio || 1; cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); dirty = true; }
+    // Read Only scratch layer: temporary strokes on their own canvas, fading out when Time Out is on
+    function fadeAlpha(o, now) {
+      if (!toutOn || !o.done) return 1;
+      var a = 1 - (now - (Math.max(o.done, toutAt) + TOUT)) / FADE; return Math.min(1, a);
+    }
+    function drawOv() {
+      ovDirty = false;
+      octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height);
+      if (!scr.length) return;
+      var dpr = window.devicePixelRatio || 1, now = Date.now();
+      octx.setTransform(vw.k * dpr, 0, 0, vw.k * dpr, vw.x * dpr, vw.y * dpr);
+      scr.forEach(function (o) { var al = fadeAlpha(o, now); if (al <= 0) return; var q = {}; for (var k in o) q[k] = o[k]; q.a = (o.a || 1) * al; drawObj(octx, q, false); });
+    }
+    function tickScr() {
+      if (!toutOn || !scr.length) return;
+      var now = Date.now(), keep = scr.filter(function (o) { return o === cur || fadeAlpha(o, now) > 0; });
+      if (keep.length !== scr.length) scr = keep;
+    }
+    function wipeScr() { scr = []; cur = (cur && cur.ro) ? null : cur; ovDirty = false; octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height); }
+    (function loop() {
+      if (closed) return; if (dirty) draw();
+      if (ro && (ovDirty || (toutOn && scr.length))) { tickScr(); drawOv(); }
+      requestAnimationFrame(loop);
+    })();
+    function sizeCanvas() { var dpr = window.devicePixelRatio || 1; cv.width = ov.width = Math.round(innerWidth * dpr); cv.height = ov.height = Math.round(innerHeight * dpr); dirty = true; ovDirty = true; }
     sizeCanvas(); window.addEventListener("resize", sizeCanvas);
 
     function status(t) { var e = document.getElementById("wbst"); if (e) e.textContent = (t === "Saved" || t === "…" || t === "Saving…") ? "" : t; }
-    function applyView() { layer.style.transform = "translate(" + vw.x + "px," + vw.y + "px) scale(" + vw.k + ")"; var z = document.getElementById("wbz"); if (z) z.textContent = Math.round(vw.k * 100) + "%"; dirty = true; placeMini(); scheduleSave(); }
-    function snapPct(k) { return Math.min(400, Math.max(25, Math.round(k * 4) * 25)); }   // 25% steps only
-    function setZoom(k, cx, cy) { k = Math.min(4, Math.max(.25, k)); var f = k / vw.k; vw.x = cx - (cx - vw.x) * f; vw.y = cy - (cy - vw.y) * f; vw.k = k; applyView(); }
-    function stepZoom(dir, cx, cy) { setZoom((snapPct(vw.k) + dir * 25) / 100, cx == null ? innerWidth / 2 : cx, cy == null ? innerHeight / 2 : cy); }
+    function applyView() {
+      layer.style.transform = "translate(" + vw.x + "px," + vw.y + "px) scale(" + vw.k + ")"; layer.style.setProperty("--ik", String(1 / vw.k));
+      var z = document.getElementById("wbz"); if (z) z.textContent = Math.round(vw.k * 100) + "%";
+      var fb = document.getElementById("wbfit"); if (fb) fb.classList.toggle("on", fitMode);
+      dirty = true; ovDirty = true; placeMini(); if (popFor) placePop(popFor); scheduleSave();
+    }
+    // manual zoom: 20% - 200% in 10% steps. Only "Fit" may go outside that range.
+    function setZoom(k, cx, cy) { k = Math.min(2, Math.max(.2, k)); var f = k / vw.k; vw.x = cx - (cx - vw.x) * f; vw.y = cy - (cy - vw.y) * f; vw.k = k; fitMode = false; applyView(); }
+    function stepZoom(dir, cx, cy) {
+      var p = Math.round(vw.k * 1e4) / 100, n = dir > 0 ? Math.floor(p / 10 + 1e-9) * 10 + 10 : Math.ceil(p / 10 - 1e-9) * 10 - 10;
+      setZoom(Math.min(200, Math.max(20, n)) / 100, cx == null ? innerWidth / 2 : cx, cy == null ? innerHeight / 2 : cy);
+    }
     function wX(cx) { return (cx - vw.x) / vw.k; } function wY(cy) { return (cy - vw.y) / vw.k; }
 
     // history + save
-    function snap() { return JSON.stringify(objs); }
+    function nonEmpty(o) { return o.t !== "text" || !!o.text.trim(); }
+    function snap() { return JSON.stringify(objs.filter(nonEmpty)); }
     function commit() { hist = hist.slice(0, hi + 1); hist.push(snap()); if (hist.length > 80) hist.shift(); hi = hist.length - 1; scheduleSave(); }
     function restore(s) { objs = JSON.parse(s); sels = []; sel = null; rebuildText(); dirty = true; scheduleSave(); }
-    function undo() { if (hi > 0) { hi--; restore(hist[hi]); } }
-    function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } }
+    function undo() { if (ro) return; if (hi > 0) { hi--; restore(hist[hi]); } }
+    function redo() { if (ro) return; if (hi < hist.length - 1) { hi++; restore(hist[hi]); } }
     function scheduleSave() { status("…"); clearTimeout(saveT); saveT = setTimeout(save, 500); }
     function save() {
       clearTimeout(saveT);
       if (!objs.length && !hasSaved) { status(""); return Promise.resolve(); }
       hasSaved = true;
-      var blob = new Blob([JSON.stringify({ v: 1, nver: nver, view: vw, objs: objs.filter(function (o) { return o.t !== "text" || o.text.trim(); }) })], { type: BOARD_TYPE });
+      var blob = new Blob([JSON.stringify({ v: 1, nver: nver, view: vw, objs: objs.filter(nonEmpty) })], { type: BOARD_TYPE });   // Read Only ink (scr) is never part of this
       return imgPut({ id: rid, subjectId: sid, topicId: tid, name: "Note", type: BOARD_TYPE, blob: blob, at: Date.now() }).then(function () { status("Saved"); }, function () { status("Not saved"); });
     }
 
-    // text boxes (DOM layer so they stay editable; rich runs allow partial bold / highlight)
+    // ---------- text boxes (DOM layer: editable, Canva style) ----------
     function textEl(id) { return layer.querySelector('[data-id="' + id + '"]'); }
     function markSel() { Array.prototype.forEach.call(layer.children, function (b) { var on = sels.some(function (o) { return o.id === b.getAttribute("data-id"); }); b.classList.toggle("sel", on); b.classList.toggle("msel", on && viaMarq); }); dirty = true; }
     function grp(o) { return o.t === "s" ? "s" : o.t === "text" ? "text" : "shape"; }
     function filterOk(o) { return !!flt[grp(o)]; }
     function setSels(list, byMarq) { sels = list; viaMarq = !!byMarq; sel = list.length === 1 ? list[0] : null; markSel(); }
     function setSel(o) { setSels(o ? [o] : []); }
-    function runsFromEd(ed) {
-      var out = [];
-      function push(t, b, h) { if (!t) return; var l = out[out.length - 1]; if (l && l.b === b && l.h === h) l.t += t; else out.push({ t: t, b: b, h: h }); }
-      function walk(n, b, h, last) {
-        if (n.nodeType === 3) { push(n.nodeValue.replace(/\u200b/g, ""), b, h); return; }
-        if (n.nodeType !== 1) return; var tag = n.tagName;
-        if (tag === "BR") { if (!last) push("\n", b, h); return; }
-        var st = n.style || {}, nb = b || tag === "B" || tag === "STRONG";
-        if (st.fontWeight) nb = st.fontWeight === "bold" || +st.fontWeight >= 600;
-        var nh = h; if (tag === "MARK" && !nh) nh = "#fde047";
-        if (st.backgroundColor) nh = cssHex(st.backgroundColor);
-        var block = tag === "DIV" || tag === "P"; if (block && out.length) push("\n", b, h);
-        var kids = n.childNodes; for (var i = 0; i < kids.length; i++) walk(kids[i], nb, nh, block && i === kids.length - 1 && kids[i].nodeName === "BR");
-      }
-      for (var i = 0; i < ed.childNodes.length; i++) walk(ed.childNodes[i], false, false, false);
-      return out;
-    }
-    function fillEd(ed, o) {
-      ed.innerHTML = "";
-      o.runs.forEach(function (r) { var sp = document.createElement("span"); if (r.b) sp.style.fontWeight = "700"; if (r.h) sp.style.backgroundColor = r.h; sp.textContent = r.t; ed.appendChild(sp); });
-    }
-    function syncText(o, ed) {
-      o.runs = runsFromEd(ed); o.text = o.runs.map(function (r) { return r.t; }).join("").replace(/\n$/, "");
-      dirty = true; clearTimeout(commitT); commitT = setTimeout(commit, 700);
-    }
-    function styleText(o, box) { var ed = box.children[1]; box.style.fontSize = o.size + "px"; ed.style.width = o.fw ? o.fw + "px" : ""; ed.classList.toggle("wrapx", !!o.fw); }
-    // contextual mini toolbar (Word style): only while a text box has focus
-    var HL = "#fde047", hlColor = HL;
-    function hlNow() { var v = ""; try { v = document.queryCommandValue("hiliteColor") || document.queryCommandValue("backColor") || ""; } catch (e) {} return cssHex(v); }
-    function hlOn() { return !!hlNow(); }
     function cssHex(c) {
       c = String(c || "").trim().toLowerCase();
       if (!c || c === "transparent" || c === "initial" || c === "inherit") return false;
@@ -1120,31 +1202,57 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       if (m) { if (m[4] !== undefined && +m[4] === 0) return false; return "#" + [m[1], m[2], m[3]].map(function (v) { return ("0" + (+v).toString(16)).slice(-2); }).join(""); }
       return HEX.test(c) ? c : false;
     }
-    function placeMini() {
-      var mini = document.getElementById("wbmini"); if (!mini) return;
-      var ae = document.activeElement;
-      if (!ae || !ae.classList || !ae.classList.contains("ed")) { mini.hidden = true; placeDel(); return; }
-      var r = ae.parentNode.getBoundingClientRect();
-      mini.hidden = false; mini.style.left = Math.max(8, Math.min(innerWidth - 380, r.left)) + "px"; mini.style.top = Math.max(64, r.top - 82) + "px";
-      var so = objs.filter(function (q) { return q.id === ae.parentNode.getAttribute("data-id"); })[0], mz = document.getElementById("mnsz"); if (so && mz) mz.textContent = Math.round(so.size);
-      var b = false; try { b = document.queryCommandState("bold"); } catch (e) {}
-      mini.querySelector('[data-mini="bold"]').classList.toggle("on", b); mini.querySelector('[data-mini="hl"]').classList.toggle("on", hlOn());
-      placeDel();
+    function runsFromEd(ed) {
+      var out = [];
+      function same(a, b) { return a.b === b.b && a.i === b.i && a.u === b.u && a.s === b.s && a.h === b.h; }
+      function push(t, st) { if (!t) return; var l = out[out.length - 1]; if (l && same(l, st)) l.t += t; else out.push({ t: t, b: st.b, i: st.i, u: st.u, s: st.s, h: st.h }); }
+      function walk(n, st, last) {
+        if (n.nodeType === 3) { push(n.nodeValue.replace(/\u200b/g, ""), st); return; }
+        if (n.nodeType !== 1) return; var tag = n.tagName;
+        if (tag === "BR") { if (!last) push("\n", st); return; }
+        var cs = n.style || {}, ns = { b: st.b || tag === "B" || tag === "STRONG", i: st.i || tag === "I" || tag === "EM", u: st.u || tag === "U", s: st.s, h: st.h };
+        if (cs.fontWeight) ns.b = cs.fontWeight === "bold" || +cs.fontWeight >= 600;
+        if (cs.fontStyle) ns.i = cs.fontStyle === "italic" || cs.fontStyle === "oblique";
+        var td = (cs.textDecorationLine || cs.textDecoration || ""); if (td) ns.u = td.indexOf("underline") >= 0;
+        var ds = n.getAttribute && n.getAttribute("data-s"); if (ds) { var sv = parseFloat(ds); if (sv > 0) ns.s = sv; }
+        if (tag === "MARK" && !ns.h) ns.h = "#fde047";
+        if (cs.backgroundColor) ns.h = cssHex(cs.backgroundColor);
+        var block = tag === "DIV" || tag === "P"; if (block && out.length) push("\n", st);
+        var kids = n.childNodes; for (var i = 0; i < kids.length; i++) walk(kids[i], ns, block && i === kids.length - 1 && kids[i].nodeName === "BR");
+      }
+      for (var i = 0; i < ed.childNodes.length; i++) walk(ed.childNodes[i], { b: false, i: false, u: false, s: 1, h: false }, false);
+      return out;
     }
+    function fillEd(ed, o) {
+      ed.innerHTML = "";
+      o.runs.forEach(function (r) {
+        var sp = document.createElement("span"); if (r.b) sp.style.fontWeight = "700"; if (r.i) sp.style.fontStyle = "italic"; if (r.u) sp.style.textDecoration = "underline";
+        if (r.h) sp.style.backgroundColor = r.h; if (r.s && r.s !== 1) { sp.setAttribute("data-s", String(r.s)); sp.style.fontSize = "calc(var(--bs) * " + r.s + ")"; }
+        sp.textContent = r.t; ed.appendChild(sp);
+      });
+    }
+    function syncText(o, ed) {
+      o.runs = runsFromEd(ed); o.text = o.runs.map(function (r) { return r.t; }).join("").replace(/\n$/, "");
+      dirty = true; clearTimeout(commitT); commitT = setTimeout(commit, 700);
+    }
+    function styleText(o, box) { var ed = box.children[0]; box.style.fontSize = o.size + "px"; box.style.setProperty("--bs", o.size + "px"); ed.style.width = o.fw ? o.fw + "px" : ""; ed.classList.toggle("wrapx", !!o.fw); }
     // styles never carry over by themselves: new characters / new lines start plain
-    function styledEl(el) { if (!el || el.nodeType !== 1) return false; var cs = getComputedStyle(el); return +cs.fontWeight >= 600 || !!cssHex(cs.backgroundColor); }
+    function styledEl(el) {
+      if (!el || el.nodeType !== 1) return false; var cs = getComputedStyle(el);
+      return +cs.fontWeight >= 600 || cs.fontStyle === "italic" || (cs.textDecorationLine || "").indexOf("underline") >= 0 || el.hasAttribute("data-s") || !!cssHex(cs.backgroundColor);
+    }
     function styledUp(node, ed) { for (var n = node; n && n !== ed; n = n.parentNode) if (n.nodeType === 1 && styledEl(n)) return n; return null; }
-    function hasContent(f) { return !!(f.textContent || "").replace(/​/g, "") || !!(f.querySelector && f.querySelector("br,img")); }
+    function hasContent(f) { return !!(f.textContent || "").replace(/\u200b/g, "") || !!(f.querySelector && f.querySelector("br,img")); }
     function plainCaret(ed) {
-      var sel = window.getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return;
-      var r = sel.getRangeAt(0), c = r.startContainer; if (c === ed || !ed.contains(c)) return;
+      var sl = window.getSelection(); if (!sl.rangeCount || !sl.isCollapsed) return;
+      var r = sl.getRangeAt(0), c = r.startContainer; if (c === ed || !ed.contains(c)) return;
       var a = styledUp(c.nodeType === 3 ? c.parentNode : c, ed); if (!a) return;
       var r1 = document.createRange(); r1.selectNodeContents(a); r1.setEnd(c, r.startOffset);
       var r2 = document.createRange(); r2.selectNodeContents(a); r2.setStart(c, r.startOffset);
-      var atStart = !r1.toString().replace(/​/g, ""), atEnd = !r2.toString().replace(/​/g, "");
+      var atStart = !r1.toString().replace(/\u200b/g, ""), atEnd = !r2.toString().replace(/\u200b/g, "");
       if (!atStart && !atEnd) return;   // caret in the middle of a styled word: editing inside it keeps its style
       if (!hasContent({ textContent: a.textContent, querySelector: function () { return null; } })) Array.prototype.forEach.call(a.querySelectorAll("br"), function (b) { b.remove(); });
-      var z = document.createElement("span"); z.appendChild(document.createTextNode("​")); r.insertNode(z);
+      var z = document.createElement("span"); z.appendChild(document.createTextNode("\u200b")); r.insertNode(z);
       for (var g = 0; g < 8; g++) {
         var a2 = styledUp(z.parentNode, ed); if (!a2) break;
         var rr = document.createRange(); rr.setStartAfter(z); rr.setEndAfter(a2.lastChild);
@@ -1152,102 +1260,190 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         if (hasContent(tail)) a2.parentNode.insertBefore(tail, z.nextSibling);
         if (!hasContent(a2)) a2.remove();
       }
-      var nr = document.createRange(); nr.setStart(z.firstChild, 1); nr.collapse(true); sel.removeAllRanges(); sel.addRange(nr);
+      var nr = document.createRange(); nr.setStart(z.firstChild, 1); nr.collapse(true); sl.removeAllRanges(); sl.addRange(nr);
     }
-    function miniCmd(c, col) {
-      var ae = document.activeElement; if (!ae || !ae.classList.contains("ed")) return;
+    function activeEd() { var ae = document.activeElement; return (ae && ae.classList && ae.classList.contains("ed")) ? ae : null; }
+    function objOfEd(ed) { var id = ed.parentNode.getAttribute("data-id"); return objs.filter(function (q) { return q.id === id; })[0]; }
+    function selSize(ed) {
+      var sl = window.getSelection(); if (!sl.rangeCount || !ed.contains(sl.anchorNode)) return 0;
+      var n = sl.anchorNode; if (n.nodeType === 3) n = n.parentNode; return Math.round(parseFloat(getComputedStyle(n).fontSize) || 0);
+    }
+    function placeMini() {
+      var mini = document.getElementById("wbmini"); if (!mini) return;
+      var ae = activeEd();
+      if (!ae || ro) { mini.hidden = true; return; }
+      var r = ae.parentNode.getBoundingClientRect();
+      mini.hidden = false; mini.style.left = Math.max(8, Math.min(innerWidth - 250, r.left)) + "px";
+      var top = r.top - 58; if (top < 64) top = Math.min(innerHeight - 120, r.bottom + 12); mini.style.top = top + "px";
+      var mz = document.getElementById("mnsz"), sz = selSize(ae) || (objOfEd(ae) ? Math.round(objOfEd(ae).size) : 0); if (mz && sz) mz.textContent = sz;
+      ["bold", "italic", "underline"].forEach(function (c) { var on = false; try { on = document.queryCommandState(c); } catch (e) {} mini.querySelector('[data-mini="' + c + '"]').classList.toggle("on", on); });
+    }
+    function applySize(o, ed, px) {
+      var sl = window.getSelection(), rg = sl.getRangeAt(0), sc = rg.startContainer, so = rg.startOffset, ec = rg.endContainer, eo = rg.endOffset;
+      try { document.execCommand("styleWithCSS", false, false); document.execCommand("fontSize", false, "7"); document.execCommand("styleWithCSS", false, true); } catch (e) {}
+      var ratio = Math.round(px / o.size * 1e4) / 1e4, map = [];
+      Array.prototype.forEach.call(ed.querySelectorAll('font[size="7"]'), function (f) {
+        var sp = document.createElement("span"); sp.setAttribute("data-s", String(ratio)); sp.style.fontSize = "calc(var(--bs) * " + ratio + ")";
+        while (f.firstChild) sp.appendChild(f.firstChild);
+        Array.prototype.forEach.call(sp.querySelectorAll("[data-s]"), function (n) { n.removeAttribute("data-s"); n.style.fontSize = ""; });
+        f.parentNode.replaceChild(sp, f); map.push([f, sp]);
+      });
+      function mp(n) { for (var i = 0; i < map.length; i++) if (map[i][0] === n) return map[i][1]; return n; }
+      try { var nr = document.createRange(); nr.setStart(mp(sc), so); nr.setEnd(mp(ec), eo); sl.removeAllRanges(); sl.addRange(nr); } catch (e) {}
+    }
+    // only B / I / U / Font size, and only on the characters that are selected
+    function miniCmd(c) {
+      var ae = activeEd(); if (!ae) return;
+      var o = objOfEd(ae), sl = window.getSelection();
+      if (!sl.rangeCount || sl.isCollapsed || !ae.contains(sl.anchorNode)) { status("Select text first"); return; }
       try { document.execCommand("styleWithCSS", false, true); } catch (e) {}
-      var o = objs.filter(function (q) { return q.id === ae.parentNode.getAttribute("data-id"); })[0];
-      if (c === "sdn" || c === "sup") {
-        if (!o) return; var SZ = [10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 56, 72, 96, 128], bi = 0;
-        SZ.forEach(function (v, i) { if (Math.abs(v - o.size) < Math.abs(SZ[bi] - o.size)) bi = i; });
-        o.size = SZ[Math.max(0, Math.min(SZ.length - 1, bi + (c === "sup" ? 1 : -1)))]; textSize = o.size; styleText(o, ae.parentNode); dirty = true; commit(); placeMini(); return;
+      if (c === "bold" || c === "italic" || c === "underline") document.execCommand(c);
+      else if (c === "sdn" || c === "sup") {
+        if (!o) return; var cu = selSize(ae) || o.size, bi = 0;
+        SIZES.forEach(function (v, i) { if (Math.abs(v - cu) < Math.abs(SIZES[bi] - cu)) bi = i; });
+        applySize(o, ae, SIZES[Math.max(0, Math.min(SIZES.length - 1, bi + (c === "sup" ? 1 : -1)))]);
       }
-      var sl = window.getSelection();
-      if (!sl.rangeCount || sl.isCollapsed || !ae.contains(sl.anchorNode)) { status("Select text first"); return; }   // style only applies to selected text
-      if (c === "bold") document.execCommand("bold");
-      else if (c === "hlc") { hlColor = col || HL; document.execCommand("hiliteColor", false, hlColor); }
-      else if (c === "hlx") document.execCommand("hiliteColor", false, "transparent");
-      else { var cu = hlNow(); document.execCommand("hiliteColor", false, cu && cu.toLowerCase() === hlColor.toLowerCase() ? "transparent" : hlColor); }
       if (o) syncText(o, ae);
       placeMini();
     }
-    function placeDel() {
-      var b = document.getElementById("wbseldel"); if (!b) return;
-      var u = (sels.length && tool === "select") ? selBox() : null, mini = document.getElementById("wbmini");
-      if (!u || (mini && !mini.hidden)) { b.hidden = true; return; }
-      b.hidden = false; b.innerHTML = ICO_TRASH + " Delete" + (sels.length > 1 ? " (" + sels.length + ")" : "");
-      b.style.left = Math.max(8, Math.min(innerWidth - 150, vw.x + (u.x + u.w) * vw.k - 120)) + "px"; b.style.top = Math.max(64, vw.y + u.y * vw.k - 52) + "px";
+    function removeText(o) {
+      var i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1);
+      var el = textEl(o.id); if (el) el.remove();
+      sels = sels.filter(function (q) { return q !== o; }); sel = sels.length === 1 ? sels[0] : null; dirty = true;
     }
-    function setWm() { var e = document.getElementById("wbwm"), sj = subj(sid); if (e) e.textContent = (sj ? sj.name : "") + "_" + pad3(topicIndex(sid, tid)) + "_v" + pad2(nver); }
+    // empty / whitespace-only text boxes disappear as soon as you leave them
+    function pruneEmpty() { objs.filter(function (o) { return o.t === "text" && !o.text.trim(); }).forEach(removeText); }
+    function endTextWork() { var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); pruneEmpty(); setSels([]); }
+    function enterEdit(o, box, ev) {
+      var ed = box.children[0]; if (box.classList.contains("editing")) return;
+      box.classList.add("editing"); ed.contentEditable = "true"; setSel(o); ed.focus();
+      var sl = window.getSelection(), r = null;
+      if (ev && ev.clientX != null) {
+        if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+        else if (document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(ev.clientX, ev.clientY); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+      }
+      if (!(r && ed.contains(r.startContainer))) { r = document.createRange(); r.selectNodeContents(ed); }
+      r.collapse(r.startContainer === ed); sl.removeAllRanges(); sl.addRange(r); placeMini();
+    }
+    function startHandle(hname, e, o, box) {
+      e.preventDefault(); e.stopPropagation(); var hd = e.target; try { hd.setPointerCapture(e.pointerId); } catch (x) {}
+      var w0 = box.offsetWidth || 1, h0 = box.offsetHeight || 1, x0 = o.x, y0 = o.y, s0 = o.size, fw0 = o.fw, sx = e.clientX, corner = hname.length === 2, ax = 0, ay = 0, vx = 1, vy = 1, did = false;
+      if (corner) { var cx = hname.indexOf("e") >= 0 ? 1 : 0, cy = hname.indexOf("s") >= 0 ? 1 : 0; ax = x0 + (1 - cx) * w0; ay = y0 + (1 - cy) * h0; vx = (x0 + cx * w0) - ax; vy = (y0 + cy * h0) - ay; }
+      function mv(ev) {
+        did = true;
+        if (corner) {   // corner: scales the whole box (text size and wrap width) around the opposite corner
+          var f = Math.max(.1, ((wX(ev.clientX) - ax) * vx + (wY(ev.clientY) - ay) * vy) / (vx * vx + vy * vy)), ns = Math.min(400, Math.max(8, s0 * f)), ff = ns / s0;
+          o.size = ns; if (fw0) o.fw = fw0 * ff; o.x = ax + (x0 - ax) * ff; o.y = ay + (y0 - ay) * ff;
+        } else {        // side: only the wrapping width changes
+          var dx = (ev.clientX - sx) / vw.k, nw = Math.max(o.size * 1.5, hname === "e" ? w0 + dx : w0 - dx);
+          o.fw = nw; if (hname === "w") o.x = x0 + (w0 - nw);
+        }
+        box.style.left = o.x + "px"; box.style.top = o.y + "px"; styleText(o, box); dirty = true; placeMini();
+      }
+      function end() { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", end); hd.removeEventListener("pointercancel", end); if (did) commit(); }
+      hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", end); hd.addEventListener("pointercancel", end);
+    }
     function addTextEl(o) {
       var box = document.createElement("div"); box.className = "wbtx"; box.setAttribute("data-id", o.id);
       box.style.left = o.x + "px"; box.style.top = o.y + "px"; box.style.color = o.color;
-      box.innerHTML = '<span class="grip" title="Move">✥</span><div class="ed" contenteditable="true" spellcheck="false"></div><span class="rz" title="Resize (scales the text)"></span>';
-      var ed = box.children[1], rz = box.children[2], grip = box.children[0]; fillEd(ed, o); styleText(o, box);
-      var gl = null;   // dedicated move handle: works even on an empty box
-      grip.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); o.keep = true; gl = { x: e.clientX, y: e.clientY, m: false }; });
-      grip.addEventListener("pointermove", function (e) { if (!gl) return; o.x += (e.clientX - gl.x) / vw.k; o.y += (e.clientY - gl.y) / vw.k; gl.x = e.clientX; gl.y = e.clientY; gl.m = true; box.style.left = o.x + "px"; box.style.top = o.y + "px"; dirty = true; placeMini(); });
-      grip.addEventListener("pointerup", function () { if (gl && gl.m) commit(); gl = null; });
-      var rs = null;   // Canva style: dragging the corner scales the font with the box
-      rz.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); rz.setPointerCapture(e.pointerId); rs = { x: e.clientX, w: box.offsetWidth || 1, size: o.size, fw: o.fw, m: false }; });
-      rz.addEventListener("pointermove", function (e) {
-        if (!rs) return; var f = Math.max(.1, (rs.w + (e.clientX - rs.x) / vw.k) / rs.w);
-        o.size = Math.min(400, Math.max(8, rs.size * f)); if (rs.fw) o.fw = rs.fw * f; rs.m = true; styleText(o, box); dirty = true;
+      box.innerHTML = '<div class="ed" contenteditable="false" spellcheck="false"></div>' + ["nw", "ne", "sw", "se", "w", "e"].map(function (h) { return '<i class="hd" data-h="' + h + '"></i>'; }).join("");
+      var ed = box.children[0]; fillEd(ed, o); styleText(o, box);
+      // drag the box (or its border) to move it; tapping an already selected box starts editing
+      var g = null;
+      box.addEventListener("mousedown", function (e) { if (tool === "text" && !e.target.closest(".hd") && !(box.classList.contains("editing") && e.target.closest(".ed"))) e.preventDefault(); });
+      box.addEventListener("pointerdown", function (e) {
+        if (tool !== "text" || ro) return;
+        var hd = e.target.closest && e.target.closest(".hd"); if (hd) { startHandle(hd.getAttribute("data-h"), e, o, box); return; }
+        var editing = box.classList.contains("editing"); if (editing && e.target.closest(".ed")) return;   // caret / text selection
+        e.preventDefault(); e.stopPropagation(); try { box.setPointerCapture(e.pointerId); } catch (x) {}
+        var was = sels.length === 1 && sels[0] === o; if (!was) { var ae = activeEd(); if (ae) ae.blur(); setSel(o); }
+        g = { x: e.clientX, y: e.clientY, m: false, was: was };
       });
-      rz.addEventListener("pointerup", function () { if (rs && rs.m) commit(); rs = null; });
+      box.addEventListener("pointermove", function (e) {
+        if (!g) return; var dx = e.clientX - g.x, dy = e.clientY - g.y;
+        if (!g.m && Math.hypot(dx, dy) < 4) return; g.m = true;
+        o.x += dx / vw.k; o.y += dy / vw.k; g.x = e.clientX; g.y = e.clientY; box.style.left = o.x + "px"; box.style.top = o.y + "px"; dirty = true; placeMini();
+      });
+      function gend(e) { if (!g) return; var q = g; g = null; if (q.m) commit(); else if (q.was && e.type === "pointerup") enterEdit(o, box, e); }
+      box.addEventListener("pointerup", gend); box.addEventListener("pointercancel", gend);
       ed.addEventListener("paste", function (e) { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text")); });
       ed.addEventListener("focus", function () { setSel(o); placeMini(); });
       ed.addEventListener("beforeinput", function (e) { if (e.inputType === "insertText") plainCaret(ed); });
       ed.addEventListener("compositionstart", function () { plainCaret(ed); });
       ed.addEventListener("keydown", function (e) {
         var kk = e.key.toLowerCase();
-        if ((e.ctrlKey || e.metaKey) && (kk === "b" || kk === "i" || kk === "u")) { e.preventDefault(); if (kk === "b") miniCmd("bold"); }
+        if ((e.ctrlKey || e.metaKey) && (kk === "b" || kk === "i" || kk === "u")) { e.preventDefault(); miniCmd(kk === "b" ? "bold" : kk === "i" ? "italic" : "underline"); }
       });
       ed.addEventListener("input", function (e) { if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") plainCaret(ed); syncText(o, ed); placeMini(); });
       ed.addEventListener("keyup", placeMini); ed.addEventListener("mouseup", placeMini);
       ed.addEventListener("blur", function () {
-        setTimeout(placeMini, 0);
-        if (!o.text.trim() && !o.keep) { var i = objs.indexOf(o); if (i >= 0) { objs.splice(i, 1); box.remove(); sels = sels.filter(function (q) { return q !== o; }); sel = sels.length === 1 ? sels[0] : null; } }
+        ed.contentEditable = "false"; box.classList.remove("editing"); setTimeout(placeMini, 0);
+        if (!o.text.trim()) removeText(o);   // empty box: auto-delete
       });
-      layer.appendChild(box); return ed;
+      layer.appendChild(box); return box;
     }
     function rebuildText() { layer.innerHTML = ""; objs.forEach(function (o) { if (o.t === "text") addTextEl(o); }); }
     function newText(x, y) {
-      var o = { t: "text", id: uid(), x: x, y: y, text: "", runs: [], color: color, size: textSize };
-      objs.push(o); var ed = addTextEl(o); ed.focus();
+      var o = { t: "text", id: uid(), x: x, y: y, text: "", runs: [], color: "#111111", size: 28, fw: 0, bw: 0, bh: 0 };
+      objs.push(o); var box = addTextEl(o); enterEdit(o, box, null);
     }
     function textSync() { objs.forEach(function (o) { if (o.t === "text") { var el = textEl(o.id); if (el) { o.bw = el.offsetWidth; o.bh = el.offsetHeight; } } }); }
 
+    // ---------- toolbar state / popovers ----------
+    function curColor() { return penMode === "hl" ? hiColor : penColor; }
+    function penW() { return penMode === "hl" ? lvl * 5 : lvl; }
+    function hasPop(t) { return t === "pen" || t === "eraser" || t === "shape"; }
+    function visBtn(sel2) { var l = wb.querySelectorAll(sel2); for (var i = 0; i < l.length; i++) if (l[i].offsetParent) return l[i]; return null; }
+    function closePops() { popFor = null; Array.prototype.forEach.call(wb.querySelectorAll(".wbpop"), function (p) { p.hidden = true; }); }
+    function placePop(name) {
+      var p = document.getElementById("pop-" + name), b = visBtn('[data-tool="' + name + '"],[data-pop="' + name + '"]'); if (!p || p.hidden || !b) return;
+      var r = b.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.left + r.width / 2 - p.offsetWidth / 2)) + "px"; p.style.bottom = (innerHeight - r.top + 10) + "px";
+    }
+    function openPop(name) { closePops(); var p = document.getElementById("pop-" + name); if (!p) return; popFor = name; p.hidden = false; placePop(name); }
+    function togglePop(name) { if (popFor === name) closePops(); else openPop(name); }
+    function setTool(nt) { if (tool === nt) return; endTextWork(); tool = nt; ui(); }
     function ui() {
-      wb.className = "wb t-" + tool + (tool === "select" && flt.text ? " ftx" : "");
-      var fp = document.getElementById("wbflt"); if (fp) fp.hidden = tool !== "select";
+      wb.className = "wb t-" + tool + (ro ? " ro" : "") + (penMode === "hl" ? " hlm" : "");
+      var fp = document.getElementById("wbflt"); if (fp) fp.hidden = tool !== "select" || ro;
+      document.getElementById("wbtw").hidden = ro; document.getElementById("wbtr").hidden = !ro;
       Array.prototype.forEach.call(wb.querySelectorAll("[data-tool]"), function (b) { b.classList.toggle("on", b.getAttribute("data-tool") === tool); });
-      Array.prototype.forEach.call(wb.querySelectorAll("[data-color]"), function (b) { b.classList.toggle("on", b.getAttribute("data-color") === color); });
-      Array.prototype.forEach.call(wb.querySelectorAll("[data-size]"), function (b) { b.classList.toggle("on", +b.getAttribute("data-size") === sizeI); });
+      Array.prototype.forEach.call(wb.querySelectorAll(".tic"), function (s) { s.innerHTML = penMode === "hl" ? ICO_HL : ICO_PEN; });
+      var cc = curColor(); Array.prototype.forEach.call(wb.querySelectorAll(".cdot"), function (d) { d.style.background = cc; });
+      var isPre = false; Array.prototype.forEach.call(wb.querySelectorAll("[data-color]"), function (b) { var on = b.getAttribute("data-color").toLowerCase() === cc.toLowerCase(); if (on) isPre = true; b.classList.toggle("on", on); });
+      var wh = document.getElementById("wbwheel"); wh.classList.toggle("on", !isPre); wh.style.setProperty("--cc", cc); document.getElementById("wbcol").value = cc;
+      Array.prototype.forEach.call(wb.querySelectorAll("[data-lvl]"), function (b) { b.classList.toggle("on", +b.getAttribute("data-lvl") === lvl); });
+      Array.prototype.forEach.call(wb.querySelectorAll("[data-shape]"), function (b) { b.classList.toggle("on", b.getAttribute("data-shape") === shapeKind); });
+      Array.prototype.forEach.call(wb.querySelectorAll("[data-flt]"), function (b) { var on = !!flt[b.getAttribute("data-flt")]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      document.getElementById("wbhl").checked = penMode === "hl"; document.getElementById("wbruler").checked = ruler; document.getElementById("wberf").checked = freestyle;
+      document.getElementById("wbszn").textContent = lvl; document.getElementById("wbtout").checked = toutOn;
+      document.getElementById("wbro").checked = ro; document.getElementById("wbmodetx").textContent = ro ? "Read Only" : "Write";
+      if (popFor) placePop(popFor);
+    }
+    function setRO(on) {
+      if (ro === on) return; endTextWork(); cancelCur(); closePops(); mode = null; marq = null;
+      ro = on;
+      if (on) { wTool = tool; tool = "pen"; }
+      else { wipeScr(); toutOn = false; tool = wTool; }   // nothing from Read Only survives
+      ui(); dirty = true; ovDirty = true;
     }
     function delSel() {
+      if (ro) return;
       var list = sels.filter(function (o) { return objs.indexOf(o) >= 0; }); if (!list.length) return;
       objs = objs.filter(function (o) { return list.indexOf(o) < 0; });
       list.forEach(function (o) { var el = textEl(o.id); if (el) el.remove(); }); setSels([]); commit();
     }
-    function applyStyleToSel() {
-      if (!sels.length) return;
-      sels.forEach(function (o) {
-        if (o.t === "text") { o.color = color; var el = textEl(o.id); if (el) el.style.color = o.color; }
-        else if (o.t !== "img") { o.color = color; o.w = [2, 4, 8][sizeI] * (o.m === "hl" ? 5 : 1); }
-      });
-      commit(); dirty = true;
-    }
     function contentBox() {
-      textSync(); var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      objs.forEach(function (o) { var b = bbox(o); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
-      return objs.length ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+      textSync(); var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+      objs.forEach(function (o) { if (!nonEmpty(o)) return; n++; var b = bbox(o); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+      return n ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
     }
+    // Fit: centres everything and scales it to the screen with no 20% - 200% limit
     function fit() {
-      var b = contentBox(); if (!b) { vw.x = 0; vw.y = 0; vw.k = 1; applyView(); return; }
-      var k = Math.min(innerWidth / (b.w + 160), (innerHeight - 160) / (b.h + 160), 2); k = Math.max(.25, Math.floor(k * 4) / 4);
-      vw.k = k; vw.x = (innerWidth - b.w * k) / 2 - b.x * k; vw.y = (innerHeight - b.h * k) / 2 - b.y * k; applyView();
+      var b = contentBox(); fitMode = true;
+      if (!b) { vw.x = 0; vw.y = 0; vw.k = 1; applyView(); return; }
+      var TOP = 64, BOT = 96, aw = Math.max(80, innerWidth - 80), ah = Math.max(80, innerHeight - TOP - BOT - 40);
+      var k = Math.max(.005, Math.min(aw / Math.max(b.w, 1), ah / Math.max(b.h, 1), 2));
+      vw.k = k; vw.x = (innerWidth - b.w * k) / 2 - b.x * k; vw.y = TOP + (innerHeight - TOP - BOT - b.h * k) / 2 - b.y * k; applyView();
     }
     function download(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500); }
     function exportName() { var sj = subj(sid); return (safeName(sj ? sj.name : "") || "Subject") + " - " + (safeName(title) || "Topic"); }
@@ -1255,7 +1451,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var b = contentBox() || { x: 0, y: 0, w: 800, h: 600 }, pad = 40, sc = Math.min(2, 4096 / Math.max(b.w + 2 * pad, b.h + 2 * pad));
       var c = document.createElement("canvas"); c.width = Math.ceil((b.w + 2 * pad) * sc); c.height = Math.ceil((b.h + 2 * pad) * sc);
       var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.setTransform(sc, 0, 0, sc, (pad - b.x) * sc, (pad - b.y) * sc);
-      objs.forEach(function (o) { drawObj(g, o, true); }); return c;
+      objs.forEach(function (o) { if (nonEmpty(o)) drawObj(g, o, true); }); return c;   // Read Only ink is not exported
     }
     function exportPng() { var c = exportCanvas(); c.toBlob(function (bl) { if (bl) download(bl, exportName() + ".png"); }, "image/png"); }
     // one-page PDF built by hand: the board is drawn to a JPEG and embedded (no library needed)
@@ -1279,7 +1475,6 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var c = exportCanvas();
       c.toBlob(function (bl) { if (!bl) return; bl.arrayBuffer().then(function (buf) { download(new Blob([makePdf(new Uint8Array(buf), c.width, c.height)], { type: "application/pdf" }), exportName() + ".pdf"); }); }, "image/jpeg", 0.92);
     }
-    function exportJson() { textSync(); download(new Blob([JSON.stringify({ app: "review-board", v: 1, nver: nver, view: vw, objs: objs })], { type: "application/json" }), noteName(sid, tid, nver) + ".json"); }
     function addImage(file) {
       shrink(file).then(blobToDataUrl).then(function (src) {
         var im = new Image(); im.onload = function () {
@@ -1296,26 +1491,25 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         var list = (d && Array.isArray(d.objs) ? d.objs : []).map(clean).filter(Boolean);
         if (!list.length) { status("Nothing to import"); return; }
         var fv = parseInt(d.nver, 10); if (!(fv >= 0)) { var m = /v(\d+)\s*\.json$/i.exec(file.name || ""); fv = m ? parseInt(m[1], 10) : 0; }
-        confirmDlg("Replace this note with the imported file?", "Replace", function () { objs = list; sel = null; rebuildText(); nver = fv + 1; setWm(); commit(); fit(); });
+        confirmDlg("Replace this note with the imported file?", "Replace", function () { objs = list; sel = null; rebuildText(); nver = fv + 1; commit(); fit(); });
       };
       r.readAsText(file);
     }
     function closeBoard() {
       if (closed) return; var ae = document.activeElement; if (ae && ae.blur) ae.blur();
-      textSync(); closed = true; clearTimeout(commitT);
+      pruneEmpty(); textSync(); closed = true; clearTimeout(commitT); scr = [];
       save().then(function () { if (view.subjectId === sid) render(); });
       window.removeEventListener("resize", sizeCanvas); document.removeEventListener("keydown", onKey, true); document.removeEventListener("keyup", onKeyUp, true); document.removeEventListener("selectionchange", placeMini);
       document.removeEventListener("wheel", onWheelDoc, true); ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.removeEventListener(n, onGesture); });
       wb.remove(); document.body.style.overflow = ""; document.documentElement.classList.remove("wbopen");
     }
 
-    // input
+    // ---------- input ----------
     function newStroke(x, y) {
-      var base = [2, 4, 8][sizeI], o = { t: "s", id: uid(), color: color, pts: [x, y], w: base, a: 1, m: "" };
-      if (tool === "hl") { o.w = base * 5; o.a = .4; o.m = "hl"; if (color === COLORS[0]) o.color = COLORS[3]; }
-      return o;
+      var hl = penMode === "hl";
+      return { t: "s", id: uid(), color: curColor(), pts: [x, y], w: penW(), a: hl ? .4 : 1, m: hl ? "hl" : "" };
     }
-    function cancelCur() { if (cur) { var i = objs.indexOf(cur); if (i >= 0) objs.splice(i, 1); cur = null; dirty = true; } mode = null; }
+    function cancelCur() { if (cur) { var i = objs.indexOf(cur); if (i >= 0) objs.splice(i, 1); i = scr.indexOf(cur); if (i >= 0) scr.splice(i, 1); cur = null; dirty = true; ovDirty = true; } mode = null; }
     function toStrokes(o) {
       var base = { color: o.color, w: o.w, a: 1, m: "" };
       function mk(pts) { var q = { t: "s", id: uid(), color: base.color, w: base.w, a: 1, m: "", pts: pts }; return q; }
@@ -1340,25 +1534,26 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       if (!hitAny) return null;
       return runs.map(function (pp) { if (pp.length === 2) pp.push(pp[0], pp[1]); return { t: "s", id: uid(), color: o.color, w: o.w, a: o.a, m: o.m, pts: pp }; });
     }
-    function eraseAt(x, y) {
-      var r = (8 + sizeI * 8) / vw.k, tol = r;
-      if (tool === "eraser2") {
-        var out = [], changed = false;
-        objs.forEach(function (o) {
-          var parts = o.t === "s" ? [o] : (o.t === "img" || o.t === "text") ? null : toStrokes(o);
+    // one eraser for both layers: returns the new list (or null when nothing was touched)
+    function eraseIn(list, x, y) {
+      var r = (6 + lvl * 3) / vw.k, out = [], changed = false;
+      list.forEach(function (o) {
+        if (o.t === "text") { if (hit(o, x, y, r, false)) changed = true; else out.push(o); return; }   // text boxes are deleted with the eraser
+        if (freestyle) {
+          var parts = o.t === "s" ? [o] : o.t === "img" ? null : toStrokes(o);
           if (!parts) { out.push(o); return; }
           var res = [], any = false;
           parts.forEach(function (q) { var c = cutStroke(q, x, y, r); if (c) { any = true; res = res.concat(c); } else res.push(q); });
-          if (any) { changed = true; out = out.concat(res); if (sel === o) sel = null; } else out.push(o);
-        });
-        if (changed) { objs = out; erased = true; dirty = true; }
-        return;
-      }
-      var keep = objs.filter(function (o) { return !hit(o, x, y, tol, false); });
-      if (keep.length !== objs.length) {
-        objs.filter(function (o) { return keep.indexOf(o) < 0 && o.t === "text"; }).forEach(function (o) { var el = textEl(o.id); if (el) el.remove(); });
-        objs = keep; erased = true; dirty = true;
-      }
+          if (any) { changed = true; out = out.concat(res); } else out.push(o);
+        } else if (hit(o, x, y, r, false)) changed = true; else out.push(o);
+      });
+      return changed ? out : null;
+    }
+    function eraseAt(x, y) {
+      if (ro) { var s2 = eraseIn(scr, x, y); if (s2) { scr = s2; ovDirty = true; } return; }   // Read Only: only temporary ink
+      var o2 = eraseIn(objs, x, y); if (!o2) return;
+      objs = o2; erased = true; dirty = true;
+      Array.prototype.forEach.call(layer.children, function (b) { if (!objs.some(function (q) { return q.id === b.getAttribute("data-id"); })) b.remove(); });
     }
     function moveObj(o, dx, dy) {
       if (o.t === "s") { for (var i = 0; i < o.pts.length; i += 2) { o.pts[i] += dx; o.pts[i + 1] += dy; } }
@@ -1366,10 +1561,14 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       else if (o.t === "text") { o.x += dx; o.y += dy; var el = textEl(o.id); if (el) { el.style.left = o.x + "px"; el.style.top = o.y + "px"; } }
       else { o.x1 += dx; o.x2 += dx; o.y1 += dy; o.y2 += dy; }
     }
-    cv.addEventListener("pointerdown", function (e) {
+    function touch() { if (ro) ovDirty = true; else dirty = true; }
+    function onDown(e) {
+      var cvs = e.currentTarget;
       var fm = document.getElementById("wbmenu"); if (fm) fm.hidden = true;
+      closePops();
+      var hadText = sels.some(function (o) { return o.t === "text" && tool === "text"; });
       var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur();
-      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      try { cvs.setPointerCapture(e.pointerId); } catch (x) {}
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(ptrs);
       if (ids.length === 2) {
@@ -1380,30 +1579,37 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var x = wX(e.clientX), y = wY(e.clientY), t = (spaceDown || e.button === 1) ? "hand" : tool;
       last = { x: e.clientX, y: e.clientY }; moved = false;
       if (t === "hand") { mode = "pan"; return; }
-      if (t === "pen" || t === "hl") { cur = newStroke(x, y); objs.push(cur); mode = "draw"; dirty = true; return; }
-      if (t === "eraser" || t === "eraser2") { mode = "erase"; erased = false; eraseAt(x, y); return; }
-      if (t === "text") { pend = { x: x, y: y }; mode = "text"; return; }
-      if (t === "rect" || t === "ell" || t === "line" || t === "arrow") { cur = { t: t, id: uid(), x1: x, y1: y, x2: x, y2: y, color: color, w: [2, 4, 8][sizeI] }; objs.push(cur); mode = "shape"; dirty = true; return; }
+      if (t === "pen") {
+        cur = newStroke(x, y); cur.x0 = x; cur.y0 = y;
+        if (ro) { cur.ro = true; scr.push(cur); ovDirty = true; } else { objs.push(cur); dirty = true; }
+        mode = "draw"; return;
+      }
+      if (t === "eraser") { mode = "erase"; erased = false; eraseAt(x, y); return; }
+      if (t === "text") { if (hadText) { setSels([]); mode = null; return; } pend = { x: x, y: y }; mode = "text"; return; }
+      if (t === "shape") { cur = { t: shapeKind, id: uid(), x1: x, y1: y, x2: x, y2: y, color: penColor, w: Math.max(1, lvl) }; objs.push(cur); mode = "shape"; dirty = true; return; }
       if (sel && sel.t === "img") { var b2 = bbox(sel); if (Math.abs(x - (b2.x + b2.w)) < 16 / vw.k && Math.abs(y - (b2.y + b2.h)) < 16 / vw.k) { resz = sel.h / sel.w; mode = "resize"; return; } }
       // strict marquee: objects are never picked by clicking them. Drag a box to select; drag inside that box to move.
       var ub = selBox();
       if (ub && x >= ub.x && x <= ub.x + ub.w && y >= ub.y && y <= ub.y + ub.h) { mode = "move"; return; }
       setSels([]); marq = { x0: x, y0: y, x1: x, y1: y }; mode = "marq"; dirty = true;
-    });
-    cv.addEventListener("pointermove", function (e) {
+    }
+    function onMove(e) {
       if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (mode === "pinch" && pinch) {
         var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]];
-        var d = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, k = Math.min(4, Math.max(.25, pinch.v.k * d / pinch.d)), f = k / pinch.v.k;
-        pinch.lc = { x: cx, y: cy }; vw.k = k; vw.x = cx - (pinch.cx - pinch.v.x) * f; vw.y = cy - (pinch.cy - pinch.v.y) * f; applyView(); return;
+        var d = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, k = Math.min(2, Math.max(.2, pinch.v.k * d / pinch.d)), f = k / pinch.v.k;
+        pinch.lc = { x: cx, y: cy }; vw.k = k; vw.x = cx - (pinch.cx - pinch.v.x) * f; vw.y = cy - (pinch.cy - pinch.v.y) * f; fitMode = false; applyView(); return;
       }
       if (!mode || !last) return;
       var x = wX(e.clientX), y = wY(e.clientY), dx = e.clientX - last.x, dy = e.clientY - last.y;
       if (mode === "pan") { vw.x += dx; vw.y += dy; applyView(); }
-      else if (mode === "draw" && cur) { var n = cur.pts.length; if (Math.hypot(x - cur.pts[n - 2], y - cur.pts[n - 1]) * vw.k > 1.5) { cur.pts.push(x, y); dirty = true; } }
+      else if (mode === "draw" && cur) {
+        if (ruler) { cur.pts = [cur.x0, cur.y0, x, y]; touch(); }   // straight line from start to pointer, any angle
+        else { var n = cur.pts.length; if (Math.hypot(x - cur.pts[n - 2], y - cur.pts[n - 1]) * vw.k > 1.5) { cur.pts.push(x, y); touch(); } }
+      }
       else if (mode === "shape" && cur) { cur.x2 = x; cur.y2 = y; dirty = true; }
       else if (mode === "erase") {
-        var px = wX(last.x), py = wY(last.y), dd = Math.hypot(x - px, y - py), stp = Math.max((4 + sizeI * 4) / vw.k, .5), nn = Math.max(1, Math.ceil(dd / stp));
+        var px = wX(last.x), py = wY(last.y), dd = Math.hypot(x - px, y - py), stp = Math.max((3 + lvl * 2) / vw.k, .5), nn = Math.max(1, Math.ceil(dd / stp));
         for (var q = 1; q <= nn; q++) eraseAt(px + (x - px) * q / nn, py + (y - py) * q / nn);
       }
       else if (mode === "marq" && marq) { marq.x1 = x; marq.y1 = y; dirty = true; }
@@ -1411,14 +1617,18 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       else if (mode === "resize" && sel) { sel.w = Math.max(20, x - sel.x); sel.h = sel.w * resz; moved = true; dirty = true; }
       else if (mode === "text" && pend && Math.hypot(dx, dy) > 6) { pend = null; }
       last = { x: e.clientX, y: e.clientY };
-    });
-    function up(e) {
+    }
+    function onUp(e) {
       if (!ptrs[e.pointerId]) return; delete ptrs[e.pointerId];
-      if (mode === "pinch") { if (Object.keys(ptrs).length < 2) { var lc = pinch && pinch.lc; if (lc) setZoom(snapPct(vw.k) / 100, lc.x, lc.y); mode = null; pinch = null; last = null; } return; }
+      if (mode === "pinch") { if (Object.keys(ptrs).length < 2) { var lc = pinch && pinch.lc; if (lc) setZoom(Math.round(vw.k * 10) / 10, lc.x, lc.y); mode = null; pinch = null; last = null; } return; }
       var m = mode; mode = null;
-      if (m === "draw" && cur) { if (cur.pts.length === 2) cur.pts.push(cur.pts[0], cur.pts[1]); cur = null; commit(); }
+      if (m === "draw" && cur) {
+        if (cur.pts.length === 2) cur.pts.push(cur.pts[0], cur.pts[1]);
+        var c0 = cur; cur = null;
+        if (ro) { c0.done = Date.now(); ovDirty = true; } else commit();   // Read Only strokes are never committed / saved
+      }
       else if (m === "shape" && cur) { var tiny = Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) * vw.k < 4; if (tiny) objs.splice(objs.indexOf(cur), 1); else { commit(); } cur = null; dirty = true; }
-      else if (m === "erase") { if (erased) commit(); }
+      else if (m === "erase") { if (erased && !ro) commit(); }
       else if (m === "marq" && marq) {
         var q = marq; marq = null; dirty = true;
         if (Math.hypot(q.x1 - q.x0, q.y1 - q.y0) * vw.k >= 6) {
@@ -1427,14 +1637,18 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
         }
       }
       else if ((m === "move" || m === "resize") && moved) commit();
-      else if (m === "text" && pend) { var p = pend; pend = null; setTimeout(function () { if (!closed) newText(p.x, p.y); }, 0); }
+      else if (m === "text" && pend) { var p = pend; pend = null; setTimeout(function () { if (!closed && tool === "text" && !ro) newText(p.x, p.y); }, 0); }
       last = null;
     }
-    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    [cv, ov].forEach(function (c) {
+      c.addEventListener("pointerdown", onDown); c.addEventListener("pointermove", onMove);
+      c.addEventListener("pointerup", onUp); c.addEventListener("pointercancel", onUp);
+      c.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
     // keep the browser out of the note: no page zoom, no swipe back/forward, no pinch zoom
     function onWheel(e) {
       e.preventDefault();
-      if (e.target.closest && e.target.closest(".wbtop,.wbtools,.wbmini,.wbflt,.wbmenu")) return;
+      if (e.target.closest && e.target.closest(".wbtop,.wbtools,.wbmini,.wbflt,.wbmenu,.wbpop")) return;
       if (e.ctrlKey || e.metaKey) { var tn = Date.now(); if (tn - lastWheel > 130) { lastWheel = tn; stepZoom(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); } }
       else { vw.x -= e.deltaX; vw.y -= e.deltaY; applyView(); }
     }
@@ -1443,41 +1657,49 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     wb.addEventListener("wheel", onWheel, { passive: false });
     document.addEventListener("wheel", onWheelDoc, { passive: false, capture: true });
     ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, onGesture); });
-    cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
     wb.addEventListener("pointerdown", function (e) { if (e.target.closest("#wbmini")) e.preventDefault(); }, true);
     wb.addEventListener("mousedown", function (e) { if (e.target.closest("#wbmini")) e.preventDefault(); }, true);
     document.addEventListener("selectionchange", placeMini);
     wb.addEventListener("change", function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute("data-flt"); if (!f) return;
-      flt[f] = e.target.checked; var keep = sels.filter(filterOk); if (keep.length !== sels.length) setSels(keep, viaMarq);
-      if (!flt.text) { var ae = document.activeElement; if (ae && ae.blur) ae.blur(); }
-      ui(); dirty = true;
+      var id = e.target.id;
+      if (id === "wbhl") penMode = e.target.checked ? "hl" : "pen";
+      else if (id === "wbruler") ruler = e.target.checked;
+      else if (id === "wberf") freestyle = e.target.checked;
+      else if (id === "wbro") { setRO(e.target.checked); return; }
+      else if (id === "wbtout") { toutOn = e.target.checked; toutAt = Date.now(); ovDirty = true; }
+      else return;
+      ui();
+    });
+    wb.addEventListener("input", function (e) {
+      if (e.target.id !== "wbcol") return;
+      if (penMode === "hl") hiColor = e.target.value; else penColor = e.target.value; ui();
     });
     wb.addEventListener("click", function (e) {
       var fm = document.getElementById("wbmenu"); if (fm && !e.target.closest("#wbmenu,[data-act=file]")) fm.hidden = true;
-      var mb = e.target.closest("[data-mini]"); if (mb) { miniCmd(mb.getAttribute("data-mini"), mb.getAttribute("data-hlc")); return; }
-      var el = e.target.closest("[data-tool],[data-color],[data-size],[data-act]"); if (!el) return;
+      var mb = e.target.closest("[data-mini]"); if (mb) { miniCmd(mb.getAttribute("data-mini")); return; }
+      var el = e.target.closest("[data-tool],[data-pop],[data-color],[data-lvl],[data-shape],[data-flt],[data-act]"); if (!el) return;
       var d = el.dataset;
-      if (d.tool) { tool = d.tool; ui(); if (tool !== "select" && tool !== "text") setSel(null); return; }
-      if (d.color) { color = d.color; ui(); applyStyleToSel(); return; }
-      if (d.size) { sizeI = +d.size; ui(); applyStyleToSel(); return; }
+      if (d.tool) { if (tool !== d.tool) { setTool(d.tool); if (hasPop(d.tool)) openPop(d.tool); else closePops(); } else if (hasPop(d.tool)) togglePop(d.tool); return; }
+      if (d.pop) { togglePop(d.pop); return; }
+      if (d.color) { if (penMode === "hl") hiColor = d.color; else penColor = d.color; ui(); return; }
+      if (d.lvl) { lvl = +d.lvl; if (!ro) closePops(); ui(); return; }
+      if (d.shape) { shapeKind = d.shape; closePops(); if (tool !== "shape") setTool("shape"); else ui(); return; }
+      if (d.flt) { flt[d.flt] = !flt[d.flt]; var keep = sels.filter(filterOk); if (keep.length !== sels.length) setSels(keep, viaMarq); ui(); dirty = true; return; }
       var a = d.act;
       if (a === "back") closeBoard();
       else if (a === "undo") undo(); else if (a === "redo") redo();
       else if (a === "zin") stepZoom(1); else if (a === "zout") stepZoom(-1);
       else if (a === "fit") fit();
-      else if (a === "file") { var mn = document.getElementById("wbmenu"); mn.hidden = !mn.hidden; document.getElementById("wbsub").hidden = true; }
+      else if (a === "file") { var mn = document.getElementById("wbmenu"); mn.hidden = !mn.hidden; document.getElementById("wbsub").hidden = true; closePops(); }
       else if (a === "mexp") { var sb = document.getElementById("wbsub"); sb.hidden = !sb.hidden; }
-      else if (a === "import" || a === "png" || a === "pdf" || a === "export") {
+      else if (a === "import" || a === "png" || a === "pdf") {
         document.getElementById("wbmenu").hidden = true;
-        if (a === "import") document.getElementById("wbFile").click(); else if (a === "png") exportPng(); else if (a === "pdf") exportPdf(); else exportJson();
+        if (a === "import") document.getElementById("wbFile").click(); else if (a === "png") exportPng(); else exportPdf();
       }
-      else if (a === "del") delSel();
-      else if (a === "clear") { if (objs.length) confirmDlg("Clear everything in this note?", "Clear", function () { objs = []; sel = null; rebuildText(); commit(); }); }
     });
     wb.querySelector("#wbFile").addEventListener("change", function (e) {
-      var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+      var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f || ro) return;
       if (/^image\//.test(f.type)) addImage(f); else importJson(f);
     });
     function onKey(e) {
@@ -1485,26 +1707,31 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       var mod = e.ctrlKey || e.metaKey, kk0 = e.key.toLowerCase();
       if (mod && (kk0 === "s" || kk0 === "p" || kk0 === "+" || kk0 === "=" || kk0 === "-" || kk0 === "_" || kk0 === "0")) {   // browser save / print / zoom shortcuts
         e.preventDefault();
-        if (kk0 === "s") { textSync(); save(); } else if (kk0 === "+" || kk0 === "=") stepZoom(1); else if (kk0 === "-" || kk0 === "_") stepZoom(-1); else if (kk0 === "0") { vw.k = 1; applyView(); }
+        if (kk0 === "s") { textSync(); save(); } else if (kk0 === "+" || kk0 === "=") stepZoom(1); else if (kk0 === "-" || kk0 === "_") stepZoom(-1); else if (kk0 === "0") { setZoom(1, innerWidth / 2, innerHeight / 2); }
         return;
       }
       if (document.getElementById("cfm")) return;
       var ed = e.target.closest && e.target.closest(".ed");
-      if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); if (ed) ed.blur(); else closeBoard(); return; }
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation(); e.preventDefault();
+        if (ed) ed.blur(); else if (popFor) closePops(); else if (sels.some(function (o) { return o.t === "text"; }) && tool === "text") setSels([]); else closeBoard();
+        return;
+      }
       if (ed || (e.target.tagName === "INPUT")) return;
       var k = e.key.toLowerCase();
+      if (ro) { if (e.key === " ") { e.preventDefault(); spaceDown = true; } return; }   // Read Only: the saved note cannot be changed
       if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
       else if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); }
-      else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); delSel(); }
+      else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); delSel(); }   // keyboard only, no toolbar button
       else if (e.key === " ") { e.preventDefault(); spaceDown = true; }
     }
     function onKeyUp(e) { if (e.key === " ") spaceDown = false; }
     document.addEventListener("keydown", onKey, true); document.addEventListener("keyup", onKeyUp, true);
 
-    rebuildText(); hist.push(snap()); hi = 0; applyView(); ui(); status(""); setWm();
-    var sumEl = document.getElementById("wbsum"), sj0 = subj(sid), tp0 = sj0 && sj0.topics.filter(function (x) { return x.id === tid; })[0];
+    rebuildText(); hist.push(snap()); hi = 0; ui(); status("");
+    var sumEl = document.getElementById("wbsum"), sj0 = subj(sid), tp0 = sj0 && sj0.topics.concat(sj0.projects || []).filter(function (x) { return x.id === tid; })[0];
     if (sumEl) { sumEl.checked = !!(tp0 && tp0.sum); sumEl.addEventListener("change", function () { if (tp0) { tp0.sum = sumEl.checked; persist(); } }); }
-    if (objs.length) fit();
+    fit();   // every note opens in Fit mode
   }
 
   // ---------- events ----------
@@ -1564,7 +1791,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
     view.msg = null; view.pending = null;
     if (!d.askren && !d.ren && !d.editdate) { view.rename = null; view.editDate = null; }
     if (d.topics) { view.subjectId = d.topics; view.tab = "topics"; view.confirm = null; view.viewer = null; }
-    else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
+    else if (d.note) { var s9 = subj(view.subjectId), t9 = s9 && s9.topics.concat(s9.projects || []).filter(function (t) { return t.id === d.note; })[0]; if (t9) openBoard(s9.id, t9.id, t9.title); return; }
     else if (d.nexp) { exportNoteRow(view.subjectId, d.nexp); return; }
     else if (d.files) {
       var fs0 = subj(view.subjectId), fo = fs0 && (fs0.topics.concat(fs0.projects || [])).filter(function (x) { return x.id === d.files; })[0];
@@ -1675,7 +1902,7 @@ html.wbopen, html.wbopen body { overscroll-behavior: none; }
       return;
     }
     var sm = t.getAttribute && t.getAttribute("data-sum");
-    if (sm) { var ss = subj(view.subjectId), tp1 = ss && ss.topics.filter(function (x) { return x.id === sm; })[0]; if (tp1) { tp1.sum = !!t.checked; persist(); render(); } return; }
+    if (sm) { var ss = subj(view.subjectId), tp1 = ss && ss.topics.concat(ss.projects || []).filter(function (x) { return x.id === sm; })[0]; if (tp1) { tp1.sum = !!t.checked; persist(); render(); } return; }
     var c = t.getAttribute && t.getAttribute("data-check");
     if (!c) return;
     var p = c.split("|"), s = subj(view.subjectId); if (!s) return;
